@@ -455,20 +455,88 @@ async function registrar(nome, email, senha) {
 }
 
 // ── renova o token quando expira ──────────────────────────────────────────
-async function renovar(s) {
-  if (!s || !s.refresh_token) return null;
+//
+// SINGLE-FLIGHT + ERRO DEFINITIVO vs TEMPORÁRIO (correção 1.4.105):
+//
+// 1. Várias telas podem pedir a sessão ao mesmo tempo no boot (check-session,
+//    conta-plano, get-user, gate do plano). Sem uma única renovação em voo, duas
+//    chamadas usam o MESMO refresh token; o Supabase rotaciona o token e a segunda
+//    pode receber invalid_grant. O perdedor apagava a sessão do vencedor.
+// 2. O app antigo apagava `auth.bin` em QUALQUER erro que não fosse rede/5xx —
+//    inclusive 429 (rate limit) e respostas ambíguas. Agora só apaga quando o
+//    servidor confirma que o refresh token/sessão/usuário não existe mais.
+// 3. Fica um diagnóstico local com status/código, sem token nem senha, para a
+//    próxima ocorrência ser rastreável.
+const AUTH_DIAG = path.join(DIR_SESSAO, 'auth-diagnostico.log');
+const AUTH_DIAG_MAX = 96 * 1024;
+
+function registrarDiagnosticoAuth(evento, info) {
+  try {
+    fs.mkdirSync(DIR_SESSAO, { recursive: true });
+    try {
+      if (fs.existsSync(AUTH_DIAG) && fs.statSync(AUTH_DIAG).size > AUTH_DIAG_MAX) {
+        fs.renameSync(AUTH_DIAG, AUTH_DIAG + '.old');
+      }
+    } catch (e) { }
+    const linha = JSON.stringify({
+      quando: new Date().toISOString(),
+      evento: String(evento || '').slice(0, 60),
+      status: Number(info && info.status) || 0,
+      codigo: String((info && (info.codigo || info.error)) || '').slice(0, 120),
+      descricao: String((info && (info.descricao || info.message || info.desc)) || '').slice(0, 180),
+    });
+    fs.appendFileSync(AUTH_DIAG, linha + '\n', 'utf8');
+  } catch (e) { }
+}
+
+function infoErroRefresh(r) {
+  const d = (r && r.dados) || {};
+  return {
+    status: (r && r.status) || 0,
+    codigo: String(d.error || d.code || d.msg || ''),
+    descricao: String(d.error_description || d.message || d.msg || d.raw || ''),
+  };
+}
+
+// Só este conjunto apaga a sessão. 429, 408, 5xx, timeouts e erros desconhecidos
+// PRESERVAM o arquivo local e caem no modo offline/retry.
+function refreshDefinitivamenteRecusado(r) {
+  if (!r || r.ok || r.offline || !(r.status >= 400 && r.status < 500)) return false;
+  const t = (infoErroRefresh(r).codigo + ' ' + infoErroRefresh(r).descricao).toLowerCase();
+  return /(invalid[_ ]?grant|refresh[_ ]token[_ ]not[_ ]found|refresh token not found|invalid refresh token|session[_ ]?not[_ ]?found|session not found|user[_ ]?not[_ ]?found|user not found|user[_ ]?banned|already logged out|token.*revoked)/i.test(t);
+}
+
+let renovacaoEmAndamento = null;
+
+async function fazerRenovacao(s) {
   const r = await pedir('/auth/v1/token?grant_type=refresh_token', {
     method: 'POST',
     body: JSON.stringify({ refresh_token: s.refresh_token }),
   });
   if (!r.ok) {
-    // Sem rede (o `offline` do pedir) não é revogação: quem paga continua entrando.
-    // Antes desta mudança, 3 segundos de rede caída mandavam o cliente para a tela de
-    // login. Agora a sessão velha fica no disco e quem decide se ela ainda vale é
-    // `offlineUntil` em `sessaoValida` — como o refreshEntitlement do GDZ.
-    // A sessão é PRESERVADA (sem `gravarSessao(null)`) antes de devolver null.
-    if (r.status === 0 || r.offline) return null;
+    const info = infoErroRefresh(r);
+    if (!refreshDefinitivamenteRecusado(r)) {
+      // Erro temporário/ambíguo: preserva o arquivo. `sessaoValida` decide pelo
+      // offlineUntil, e na próxima abertura/tentativa o refresh é repetido.
+      registrarDiagnosticoAuth('refresh_temporario', info);
+      return null;
+    }
+    // Antes de apagar, confere se OUTRA renovação (outro processo/tela) já
+    // gravou um refresh token diferente. Se gravou, este erro é do token velho
+    // e não pode derrubar a sessão nova.
+    let atual = null;
+    try { atual = lerSessao(); } catch (e) { }
+    if (atual && atual.refresh_token && atual.refresh_token !== s.refresh_token) {
+      registrarDiagnosticoAuth('refresh_recusado_token_antigo', info);
+      return null;
+    }
+    registrarDiagnosticoAuth('sessao_removida_refresh_recusado', info);
     gravarSessao(null);
+    return null;
+  }
+  if (!r.dados || !r.dados.access_token) {
+    // Resposta 200 sem token não é revogação; preserva e tenta de novo.
+    registrarDiagnosticoAuth('refresh_sem_access_token', { status: r.status, descricao: 'resposta 200 sem access_token' });
     return null;
   }
   const novo = {
@@ -487,6 +555,21 @@ async function renovar(s) {
   // o maxSeen antigo fica.
   gravarSessao(novo);
   return novo;
+}
+
+function renovar(s) {
+  if (!s || !s.refresh_token) return Promise.resolve(null);
+  // Um chamador pode ter lido a sessão antiga antes de outra renovação terminar.
+  // Se o disco já tem um refresh token diferente (mais novo), usa o do disco.
+  try {
+    const atual = lerSessao();
+    if (atual && atual.refresh_token && atual.refresh_token !== s.refresh_token) s = atual;
+  } catch (e) { }
+  const exp = Number(s.expires_at) || 0;
+  if (exp && Date.now() < exp - 60000) return Promise.resolve(s);
+  if (renovacaoEmAndamento) return renovacaoEmAndamento;
+  renovacaoEmAndamento = fazerRenovacao(s).finally(() => { renovacaoEmAndamento = null; });
+  return renovacaoEmAndamento;
 }
 
 // ── licença offline (offlineUntil) ────────────────────────────────────────
@@ -988,11 +1071,10 @@ async function sair() {
     //
     // Então são duas chamadas, cada uma com o token que a API espera:
     //   1) logout do access token (e o 401 aqui também conta como revogado)
-    //   2) revogação do refresh token em /auth/v1/user? Ele não tem endpoint de
-    //      revogação por refresh no GoTrue padrão; o caminho que existe é o
-    //      `?scope=global` do logout, que encerra TODAS as sessões do usuário.
-    //      Usamos `global` só quando temos access token válido; se só houver
-    //      refresh, tentamos renovar primeiro.
+    //   2) revogação da sessão ATUAL (scope local). Não usamos mais `scope=global`:
+    //      ele encerrava TODAS as sessões da conta e um "Sair" em um cliente
+    //      derrubava os outros. Cada instalação tem a sua sessão/refresh token.
+    //      Se só houver refresh, renovamos antes para obter o access token.
     try {
       let tokenParaRevogar = access;
       if (!tokenParaRevogar && refresh) {
@@ -1006,7 +1088,7 @@ async function sair() {
         }
       }
       if (tokenParaRevogar) {
-        const r = await pedir('/auth/v1/logout?scope=global', {
+        const r = await pedir('/auth/v1/logout?scope=local', {
           method: 'POST',
           token: tokenParaRevogar,
           timeoutMs: 8000,
@@ -1106,5 +1188,7 @@ module.exports = {
   FEATURES_GRATIS, completarFeatures,
   // arquivo de sessão: expostos para teste da gravação atômica e da cópia .bak
   gravarCifrado, lerCifrado, lerSessao, gravarSessao, AUTH_PRINCIPAL, AUTH_BACKUP,
+  // correção 1.4.105: hooks de teste (não usados por IPC nem pela tela)
+  AUTH_DIAG, __testRenovar: renovar, __testRefreshRecusado: refreshDefinitivamenteRecusado,
   telemetriaPedir,
 };
