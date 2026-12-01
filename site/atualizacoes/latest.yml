@@ -1,8 +1,8 @@
-version: 1.4.103
+version: 1.4.105
 files:
-  - url: Instalar-VL-Optimizer-1.4.103.exe
-    sha512: jo9EXTdQU6Q8De1j0RQZuntno1Q8j1avqY1a8Wm4O3rBdMo7LU+cVuS2Q4icqbnoZ2P86m9mfcT7FFFK6rk4Og==
-    size: 137070743
-path: Instalar-VL-Optimizer-1.4.103.exe
-sha512: jo9EXTdQU6Q8De1j0RQZuntno1Q8j1avqY1a8Wm4O3rBdMo7LU+cVuS2Q4icqbnoZ2P86m9mfcT7FFFK6rk4Og==
-releaseDate: '2026-11-27T17:34:09.116Z'
+  - url: Instalar-VL-Optimizer-1.4.105.exe
+    sha512: yBZzav2yTX88I/7zuzId0Eh+8g7xdeNLTAlAGBV4zUc6TXUR/8CkLzBPKEJs67cORIjMh5DcnuHF7IMpUYFl7A==
+    size: 137073187
+path: Instalar-VL-Optimizer-1.4.105.exe
+sha512: yBZzav2yTX88I/7zuzId0Eh+8g7xdeNLTAlAGBV4zUc6TXUR/8CkLzBPKEJs67cORIjMh5DcnuHF7IMpUYFl7A==
+releaseDate: '2026-12-01T18:46:22.111Z'
