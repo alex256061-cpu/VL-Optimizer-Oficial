@@ -10,6 +10,17 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.105': {
+    novo: [
+      'Sessao mais resistente: uma unica renovacao de token em voo, erros temporarios (429/5xx/timeout) preservam a sessao local e o logout encerra so a sessao deste PC.',
+      'Diagnostico local do refresh (status/codigo, sem token) para rastrear qualquer nova queda de sessao.',
+    ],
+    corrigido: [
+      'Corrigida a corrida de renovacao do refresh token que podia apagar a sessao quando duas telas pediam a sessao ao mesmo tempo.',
+      'O app nao apaga mais auth.bin em erro ambiguo do servidor; so em recusa definitiva de refresh token/sessao.',
+    ],
+  },
+
   '1.4.103': {
     corrigido: [
       'VL Scaling no app instalado: o motor esta em app.asar.unpacked, mas o codigo procurava dentro de app.asar. O Windows nao executa esse caminho, e a tela mostrava VLScaling nao ficou aberto. Agora o caminho e resolvido para app.asar.unpacked.',
