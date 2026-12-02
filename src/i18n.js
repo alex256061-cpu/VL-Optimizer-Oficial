@@ -291,6 +291,9 @@
       'Desligado.': 'Off.',
       'Vale depois de reiniciar o PC.': 'Takes effect after restarting the PC.',
       'Vale depois de reiniciar o PC': 'Takes effect after restarting the PC',
+      'Qualquer um pode ser desligado quando você quiser.': 'Any of them can be turned off whenever you want.',
+      'Tudo aqui tem volta: desligue para deixar como estava.': 'Everything here is reversible: turn it off to put it back how it was.',
+      'o backup fica na pasta de dados do VL, em "desinstalacoes"': 'the backup stays in the VL data folder, in "uninstalls"',
     },
     es: {
       'Boa tarde,': 'Buenas tardes,',
@@ -473,6 +476,9 @@
       'Desligado.': 'Desactivado.',
       'Vale depois de reiniciar o PC.': 'Surte efecto tras reiniciar el PC.',
       'Vale depois de reiniciar o PC': 'Surte efecto tras reiniciar el PC',
+      'Qualquer um pode ser desligado quando você quiser.': 'Cualquiera puede desactivarse cuando quieras.',
+      'Tudo aqui tem volta: desligue para deixar como estava.': 'Todo aquí se puede revertir: desactívalo para dejarlo como estaba.',
+      'o backup fica na pasta de dados do VL, em "desinstalacoes"': 'la copia de seguridad queda en la carpeta de datos de VL, en "desinstalaciones"',
     },
   };
   Object.assign(FALLBACK.en, EXTRAS.en);
@@ -586,7 +592,7 @@
     if (/^Verificando…$/.test(txt)) return N('Checking…', 'Comprobando…');
     m = /^(\d+)\s+de\s+(\d+)\s+ajustes aplicados\.\s*(.*)$/i.exec(txt);
     if (m) {
-      var resto = m[4] || '';
+      var resto = m[3] || '';
       var mr = /^(\d+)\s+(vale|valem) depois de reiniciar o PC\.$/i.exec(resto);
       if (mr) resto = en ? (' ' + mr[1] + (mr[1] === '1' ? ' takes effect' : ' take effect') + ' after restarting the PC.')
         : (' ' + mr[1] + ' ' + (mr[1] === '1' ? 'vale' : 'valen') + ' tras reiniciar el PC.');
@@ -601,7 +607,7 @@
     m = /^Faltam (\d+) otimizações, a começar por (.+?)\.$/i.exec(txt);
     if (m) return N(m[1] + ' optimizations are missing, starting with ' + titulo(m[2]) + '.', 'Faltan ' + m[1] + ' optimizaciones, empezando por ' + titulo(m[2]) + '.');
     if (/^Todos os ajustes recomendados para o seu PC estão ligados\./i.test(txt)) {
-      return N('All recommended tweaks for your PC are on. Any of them can be turned off whenever you want.', 'Todos los ajustes recomendados para tu PC están activados. Cualquiera puede desactivarse cuando quieras.');
+      return N('All recommended tweaks for your PC are on.', 'Todos los ajustes recomendados para tu PC están activados.');
     }
     m = /^(\d+)\s+(app abre|apps abrem) junto com o Windows\.$/i.exec(txt);
     if (m) return N(m[1] + ' ' + (m[1] === '1' ? 'app opens' : 'apps open') + ' with Windows.', m[1] + ' ' + (m[1] === '1' ? 'app se abre' : 'apps se abren') + ' con Windows.');
@@ -686,6 +692,208 @@
     if (m) return N(m[1] + ' GHz base', m[1] + ' GHz de base');
     m = /^soquete (.+)$/i.exec(txt);
     if (m) return N('socket ' + m[1], 'zócalo ' + m[1]);
+
+    // ── Textos interpolados (nomes, números, tamanhos e horários) ──
+    // Programas instalados.
+    m = /^([\d.,]+)\s+programas?(?:\s+·\s+(.+))?$/i.exec(txt);
+    if (m) return en ? (m[1] + (m[1] === '1' ? ' program' : ' programs') + (m[2] ? ' · ' + m[2] : ''))
+      : (m[1] + (m[1] === '1' ? ' programa' : ' programas') + (m[2] ? ' · ' + m[2] : ''));
+    if (/^Nenhum programa encontrado para essa busca\.$/.test(txt)) return N('No program found for this search.', 'Ningún programa encontrado para esta búsqueda.');
+    if (/^Não foi possível ler os programas\.$/.test(txt)) return N('Could not read the programs.', 'No se pudieron leer los programas.');
+    m = /^versão ([\d][\w.-]*)$/i.exec(txt);
+    if (m) return N('version ' + m[1], 'versión ' + m[1]);
+    m = /^instalado em (.+)$/i.exec(txt);
+    if (m) return N('installed on ' + m[1], 'instalado el ' + m[1]);
+
+    // Limpeza de disco.
+    m = /^Limpeza:\s*(.+?)\s+liberados\.(.*)$/i.exec(txt);
+    if (m) {
+      var restoLimpeza = m[2] || '';
+      var ml = /^\s*(\d+)\s+(app abriu|apps abriram) no meio e (ficou|ficaram) de fora\.$/i.exec(restoLimpeza);
+      if (ml) restoLimpeza = N(' ' + ml[1] + ' ' + (ml[1] === '1' ? 'app opened' : 'apps opened') + ' in the middle and ' + (ml[1] === '1' ? 'was' : 'were') + ' left out.', ' ' + ml[1] + ' ' + (ml[1] === '1' ? 'app se abrió' : 'apps se abrieron') + ' en medio y ' + (ml[1] === '1' ? 'quedó' : 'quedaron') + ' fuera.');
+      return N('Cleanup: ' + m[1] + ' freed.', 'Limpieza: ' + m[1] + ' liberados.') + restoLimpeza;
+    }
+    m = /^Limpeza:\s*(.+)$/i.exec(txt);
+    if (m) return N('Cleanup: ' + m[1], 'Limpieza: ' + m[1]);
+    m = /^Limpeza de arquivos:\s*(.+)$/i.exec(txt);
+    if (m) return N('File cleanup: ' + m[1], 'Limpieza de archivos: ' + m[1]);
+    m = /^Lendo (.+?)…\s*([\d.,]+)\s+arquivos(?:\s+·\s+(.+))?$/i.exec(txt);
+    if (m) return N('Reading ' + m[1] + '… ' + m[2] + ' files' + (m[3] ? ' · ' + m[3] : ''), 'Leyendo ' + m[1] + '… ' + m[2] + ' archivos' + (m[3] ? ' · ' + m[3] : ''));
+    m = /^Preparando a leitura de (.+)…$/i.exec(txt);
+    if (m) return N('Preparing to read ' + m[1] + '…', 'Preparando la lectura de ' + m[1] + '…');
+    m = /^Ainda não analisado\.\s*(.+)\s+ocupados\.$/i.exec(txt);
+    if (m) return N('Not analyzed yet. ' + m[1] + ' used.', 'Aún no analizado. ' + m[1] + ' ocupados.');
+    m = /^(.+?) em ([\d.,]+) arquivos · lido às (.+)$/i.exec(txt);
+    if (m) return N(m[1] + ' in ' + m[2] + ' files · read at ' + m[3], m[1] + ' en ' + m[2] + ' archivos · leído a las ' + m[3]);
+    if (/^Não foi possível analisar agora\.$/.test(txt)) return N('Could not analyze now.', 'No se pudo analizar ahora.');
+    if (/^Não foi possível ler o disco\.$/.test(txt)) return N('Could not read the disk.', 'No se pudo leer el disco.');
+    m = /^Analisar (.+)$/i.exec(txt);
+    if (m) return N('Analyze ' + m[1], 'Analizar ' + m[1]);
+
+    // Informações do PC.
+    m = /^(.+?) de memória de vídeo$/i.exec(txt);
+    if (m) return N(m[1] + ' of video memory', m[1] + ' de memoria de vídeo');
+    m = /^driver (.+?)(?:\s+de\s+(.+))?$/i.exec(txt);
+    if (m) return N('driver ' + m[1] + (m[2] ? ' from ' + m[2] : ''), 'driver ' + m[1] + (m[2] ? ' de ' + m[2] : ''));
+    m = /^([\d.,]+)\s+pentes? de (.+)$/i.exec(txt);
+    if (m) return N(m[1] + ' ' + (m[1] === '1' ? 'stick' : 'sticks') + ' of ' + m[2], m[1] + ' ' + (m[1] === '1' ? 'módulo' : 'módulos') + ' de ' + m[2]);
+    m = /^([\d.,]+)\s+pentes?$/i.exec(txt);
+    if (m) return N(m[1] + ' ' + (m[1] === '1' ? 'stick' : 'sticks'), m[1] + ' ' + (m[1] === '1' ? 'módulo' : 'módulos'));
+
+    // Atualização.
+    m = /^Baixando a versão (.+?)…\s*([\d.,]+)%$/i.exec(txt);
+    if (m) return N('Downloading version ' + m[1] + '… ' + m[2] + '%', 'Descargando la versión ' + m[1] + '… ' + m[2] + '%');
+    m = /^Conferindo a assinatura da versão (.+?)…$/i.exec(txt);
+    if (m) return N('Checking version ' + m[1] + ' signature…', 'Comprobando la firma de la versión ' + m[1] + '…');
+    m = /^Versão (.+?) pronta para instalar\.$/i.exec(txt);
+    if (m) return N('Version ' + m[1] + ' ready to install.', 'Versión ' + m[1] + ' lista para instalar.');
+    if (/^Reiniciar e atualizar$/.test(txt)) return N('Restart and update', 'Reiniciar y actualizar');
+
+    // Base de FPS e OptiScaler.
+    m = /^Base marcada:\s*([\d.,]+)\s*FPS\. Agora ligue o DLSS no jogo\.$/i.exec(txt);
+    if (m) return N('Baseline marked: ' + m[1] + ' FPS. Now enable DLSS in the game.', 'Base marcada: ' + m[1] + ' FPS. Ahora activa DLSS en el juego.');
+    m = /^OptiScaler instalado em (.+?)\. Abra o jogo e escolha o upscaler no menu de gráficos\.$/i.exec(txt);
+    if (m) return N('OptiScaler installed in ' + m[1] + '. Open the game and choose the upscaler in the graphics menu.', 'OptiScaler instalado en ' + m[1] + '. Abre el juego y elige el upscaler en el menú de gráficos.');
+
+    // Tour e busca.
+    if (/^Pular tutorial$/.test(txt)) return N('Skip tutorial', 'Omitir tutorial');
+    if (/^Fechar tour$/.test(txt)) return N('Close tour', 'Cerrar tour');
+    if (/^Agora não$/.test(txt)) return N('Not now', 'Ahora no');
+    m = /^Passo (\d+) de (\d+)$/i.exec(txt);
+    if (m) return N('Step ' + m[1] + ' of ' + m[2], 'Paso ' + m[1] + ' de ' + m[2]);
+    m = /^O que dá para fazer em (.+)$/i.exec(txt);
+    if (m) return N('What you can do in ' + m[1], 'Lo que puedes hacer en ' + m[1]);
+    m = /^Todas as páginas do app, na ordem do menu, com o que dá para fazer em cada uma\. São (\d+) passos e dá para sair quando quiser com Esc\. Nada é aplicado no seu PC\.$/i.exec(txt);
+    if (m) return N('All app pages, in menu order, with what you can do on each one. There are ' + m[1] + ' steps and you can leave anytime with Esc. Nothing is applied to your PC.', 'Todas las páginas de la app, en el orden del menú, con lo que puedes hacer en cada una. Son ' + m[1] + ' pasos y puedes salir cuando quieras con Esc. No se aplica nada en tu PC.');
+    m = /^Nada encontrado para "(.+)"\.$/i.exec(txt);
+    if (m) return N('Nothing found for "' + m[1] + '".', 'Nada encontrado para "' + m[1] + '".');
+    m = /^\+?\s*([\d.,]+)\s+resultados?: escreva mais para filtrar$/i.exec(txt);
+    if (m) return N(m[1] + ' results: type more to filter', m[1] + ' resultados: escribe más para filtrar');
+    m = /^·?\s*([\d.,]+) s de jogo$/i.exec(txt);
+    if (m) return N(m[1] + ' s of game', m[1] + ' s de juego');
+    m = /^Gravação "(.+)": ([\d.,]+) FPS de média\.$/i.exec(txt);
+    if (m) return N('Recording "' + m[1] + '": ' + m[2] + ' FPS average.', 'Grabación "' + m[1] + '": ' + m[2] + ' FPS de media.');
+    m = /^Disco (.+) analisado$/i.exec(txt);
+    if (m) return N('Disk ' + m[1] + ' analyzed', 'Disco ' + m[1] + ' analizado');
+    m = /^há ([\d.,]+) (min|h|d)$/i.exec(txt);
+    if (m) return N(m[1] + ' ' + m[2] + ' ago', 'hace ' + m[1] + ' ' + m[2]);
+    m = /^provável ([\d.,]+) (kHz|Hz)$/i.exec(txt);
+    if (m) return N('likely ' + m[1] + ' ' + m[2], 'probable ' + m[1] + ' ' + m[2]);
+    m = /^Tem (.+): dá para usar o OptiScaler\.$/i.exec(txt);
+    if (m) return N('Has ' + m[1] + ': you can use OptiScaler.', 'Tiene ' + m[1] + ': puedes usar OptiScaler.');
+    m = /^([\d.,]+) ainda está instalado$/i.exec(txt);
+    if (m) return N(m[1] + ' is still installed', m[1] + ' todavía está instalado');
+    m = /^upgrade:\s*os (.+) do mensal viram crédito$/i.exec(txt);
+    if (m) return N('upgrade: the ' + m[1] + ' from the monthly plan become credit', 'upgrade: los ' + m[1] + ' del mensual se convierten en crédito');
+    m = /^([\d.,]+) dias?, sem renovação automática$/i.exec(txt);
+    if (m) return N(m[1] + ' days, no automatic renewal', m[1] + ' días, sin renovación automática');
+    m = /^Você ganha ([\d.,]+) dias de plano a cada amigo que comprar\.$/i.exec(txt);
+    if (m) return N('You earn ' + m[1] + ' plan days for every friend who buys.', 'Ganas ' + m[1] + ' días de plan por cada amigo que compre.');
+    m = /^Código (.+) copiado\. Mande para o seu amigo\.$/i.exec(txt);
+    if (m) return N('Code ' + m[1] + ' copied. Send it to your friend.', 'Código ' + m[1] + ' copiado. Envíalo a tu amigo.');
+    m = /^Seu PC ainda tem (.+)\. Com o plano pago você liga todos e grava de novo para comparar no mesmo jogo\.$/i.exec(txt);
+    if (m) return N('Your PC still has ' + m[1] + '. With the paid plan you turn everything on and record again to compare in the same game.', 'Tu PC aún tiene ' + m[1] + '. Con el plan pago activas todo y grabas de nuevo para comparar en el mismo juego.');
+    m = /^Ela liga o básico\. Seu PC ainda tem (.+), liberados no plano pago\.$/i.exec(txt);
+    if (m) return N('It turns on the basics. Your PC still has ' + m[1] + ', unlocked in the paid plan.', 'Activa lo básico. Tu PC aún tiene ' + m[1] + ', liberados en el plan pago.');
+    m = /^Renove o mensal ou passe para o vitalício por (.+): os (.+) do mensal viram crédito\.$/i.exec(txt);
+    if (m) return N('Renew the monthly or switch to lifetime for ' + m[1] + ': the ' + m[2] + ' from the monthly become credit.', 'Renueva el mensual o pasa al vitalicio por ' + m[1] + ': los ' + m[2] + ' del mensual se convierten en crédito.');
+    m = /^Cupom (.+): (.+)\. Já vem aplicado ao abrir os planos\.$/i.exec(txt);
+    if (m) return N('Coupon ' + m[1] + ': ' + m[2] + '. Already applied when you open the plans.', 'Cupón ' + m[1] + ': ' + m[2] + '. Ya viene aplicado al abrir los planes.');
+    m = /^Vitalício por (.+)$/i.exec(txt);
+    if (m) return N('Lifetime for ' + m[1], 'Vitalicio por ' + m[1]);
+    m = /^Os (.+) que você pagou no mensal viram crédito enquanto ele estiver ativo\.$/i.exec(txt);
+    if (m) return N('The ' + m[1] + ' you paid on the monthly become credit while it is active.', 'Los ' + m[1] + ' que pagaste en el mensual se convierten en crédito mientras esté activo.');
+    m = /^os engasgos diminuíram \(([^)]*)\)$/i.exec(txt);
+    if (m) return N('stutters decreased (' + m[1] + ')', 'los tirones disminuyeron (' + m[1] + ')');
+    m = /^FPS médio praticamente igual entre (.+) e (.+)$/i.exec(txt);
+    if (m) return N('average FPS practically the same between ' + m[1] + ' and ' + m[2], 'FPS medio prácticamente igual entre ' + m[1] + ' y ' + m[2]);
+    m = /^Agora: MSAA (.+) · Grama (.+) · Distância estendida (.+) · Frame Scaling (.+) · (.+)$/i.exec(txt);
+    if (m) return N('Now: MSAA ' + m[1] + ' · Grass ' + m[2] + ' · Extended distance ' + m[3] + ' · Frame Scaling ' + m[4] + ' · ' + m[5], 'Ahora: MSAA ' + m[1] + ' · Hierba ' + m[2] + ' · Distancia extendida ' + m[3] + ' · Frame Scaling ' + m[4] + ' · ' + m[5]);
+
+    // Dashboard: inicialização, restauração, gargalo e memória.
+    m = /^Configurações restauradas \((\d+) otimizaç(?:ão|ões)\)\.$/i.exec(txt);
+    if (m) return N('Settings restored (' + m[1] + ' optimization' + (m[1] === '1' ? '' : 's') + ').', 'Configuración restaurada (' + m[1] + (m[1] === '1' ? ' optimización' : ' optimizaciones') + ').');
+    m = /^Não foi possível restaurar:\s*(.+)$/i.exec(txt);
+    if (m) return N('Could not restore: ' + m[1], 'No se pudo restaurar: ' + m[1]);
+    m = /^(\d+)\s+(app abre|apps abrem) com o Windows$/i.exec(txt);
+    if (m) return N(m[1] + ' ' + (m[1] === '1' ? 'app opens' : 'apps open') + ' with Windows', m[1] + ' ' + (m[1] === '1' ? 'app se abre' : 'apps se abren') + ' con Windows');
+    m = /^Só (.+) para limpar agora\.$/i.exec(txt);
+    if (m) return N('Only ' + m[1] + ' to clean now.', 'Sólo ' + m[1] + ' para limpiar ahora.');
+    m = /^(.+?) (vai abrir|não vai mais abrir) com o Windows\.$/i.exec(txt);
+    if (m) return N(m[1] + (m[2] === 'vai abrir' ? ' will open' : ' will no longer open') + ' with Windows.', m[1] + (m[2] === 'vai abrir' ? ' se abrirá' : ' ya no se abrirá') + ' con Windows.');
+    m = /^(.+?) (ativado|desativado) na inicialização$/i.exec(txt);
+    if (m) return N(m[1] + (m[2] === 'ativado' ? ' enabled' : ' disabled') + ' at startup', m[1] + (m[2] === 'ativado' ? ' activado' : ' desactivado') + ' en el inicio');
+    m = /^Não foi possível alterar (.+?):\s*(.+)$/i.exec(txt);
+    if (m) return N('Could not change ' + m[1] + ': ' + m[2], 'No se pudo cambiar ' + m[1] + ': ' + m[2]);
+    m = /^(.+?) — concluído!$/i.exec(txt);
+    if (m) return N(titulo(m[1]) + ' — done!', titulo(m[1]) + ' — ¡completado!');
+    m = /^(.+?) — falhou:\s*(.+)$/i.exec(txt);
+    if (m) return N(titulo(m[1]) + ' — failed: ' + m[2], titulo(m[1]) + ' — falló: ' + m[2]);
+    m = /^Não foi possível reverter:\s*(.+)$/i.exec(txt);
+    if (m) return N('Could not revert: ' + m[1], 'No se pudo revertir: ' + m[1]);
+    m = /^Limpeza automática ligada: a cada (.+)\.$/i.exec(txt);
+    if (m) return N('Automatic cleanup on: every ' + m[1] + '.', 'Limpieza automática activada: cada ' + m[1] + '.');
+    m = /^Medindo (.+?): volte para o jogo$/i.exec(txt);
+    if (m) return N('Measuring ' + m[1] + ': go back to the game', 'Midiendo ' + m[1] + ': vuelve al juego');
+    m = /^([\d.,]+) s de partida$/i.exec(txt);
+    if (m) return N(m[1] + ' s of gameplay', m[1] + ' s de partida');
+    m = /^([\d.,]+) s de jogo$/i.exec(txt);
+    if (m) return N(m[1] + ' s of game', m[1] + ' s de juego');
+    if (/^Não encerrou: processo protegido\.$/.test(txt)) return N('Did not close: protected process.', 'No se cerró: proceso protegido.');
+    m = /^Não encerrou:\s*(.+)$/i.exec(txt);
+    if (m) return N('Did not close: ' + (traduzirExato(m[1]) || m[1]), 'No se cerró: ' + (traduzirExato(m[1]) || m[1]));
+    m = /^Capa de (.+)$/i.exec(txt);
+    if (m) return N('Cover of ' + m[1], 'Portada de ' + m[1]);
+    m = /^Não deu para apagar (.+)$/i.exec(txt);
+    if (m) return N('Could not delete ' + m[1], 'No se pudo borrar ' + m[1]);
+    m = /^([\d.,]+)\s+(pastas? foram|pasta foi) para a Lixeira(.*)$/i.exec(txt);
+    if (m) return N(m[1] + ' ' + (m[1] === '1' ? 'folder was' : 'folders were') + ' sent to the Recycle Bin' + m[3], m[1] + ' ' + (m[1] === '1' ? 'carpeta fue' : 'carpetas fueron') + ' a la Papelera' + m[3]);
+    m = /^([\d.,]+)\s+(chaves? do registro saíram|chave do registro saiu)\s*\((.+)\)$/i.exec(txt);
+    if (m) {
+      var backup = traduzirExato(m[3]) || m[3];
+      return N(m[1] + ' registry ' + (m[1] === '1' ? 'key was' : 'keys were') + ' removed (' + backup + ')', m[1] + ' ' + (m[1] === '1' ? 'clave del registro salió' : 'claves del registro salieron') + ' (' + backup + ')');
+    }
+    m = /^([\d.,]+)\s+(chaves? do registro saíram|chave do registro saiu)(.*)$/i.exec(txt);
+    if (m) return N(m[1] + ' registry ' + (m[1] === '1' ? 'key was' : 'keys were') + ' removed' + m[3], m[1] + ' ' + (m[1] === '1' ? 'clave del registro salió' : 'claves del registro salieron') + m[3]);
+    m = /^Última limpeza(?: \(automática\))?:\s*(.+)$/i.exec(txt);
+    if (m) return N('Last cleanup: ' + m[1], 'Última limpieza: ' + m[1]);
+    m = /^Não foi possível ler a inicialização\.$/i.exec(txt);
+    if (m) return N('Could not read startup.', 'No se pudo leer el inicio.');
+    m = /^Tem novidade na versão (.+)$/i.exec(txt);
+    if (m) return N('There is something new in version ' + m[1], 'Hay novedades en la versión ' + m[1]);
+    m = /^VL Optimizer · Informações do PC · (.+)$/i.exec(txt);
+    if (m) return N('VL Optimizer · PC information · ' + m[1], 'VL Optimizer · Información del PC · ' + m[1]);
+    m = /^\. O botão "(.+)" leva ao próximo que falta\. Cada ajuste diz o que faz e o que você perde, e tem interruptor para desligar\.$/i.exec(txt);
+    if (m) return N('. The "' + m[1] + '" button goes to the next missing one. Each tweak says what it does and what you lose, and it has a switch to turn it off.', '. El botón "' + m[1] + '" lleva al siguiente que falta. Cada ajuste dice qué hace y qué pierdes, y tiene un interruptor para desactivarlo.');
+    m = /^Não foi possível analisar o sistema agora\.$/i.exec(txt);
+    if (m) return N('Could not analyze the system now.', 'No se pudo analizar el sistema ahora.');
+
+    // Teste do mouse.
+    m = /^Deu ([\d.,]+) Hz, perto da taxa da tela:.*$/i.exec(txt);
+    if (m) return N(m[1] + ' Hz, close to the screen rate: movements arrived once per frame, not on every mouse report.', m[1] + ' Hz, cerca de la tasa de la pantalla: los movimientos llegaron una vez por fotograma, no en cada informe del ratón.');
+    m = /^Teste de novo com o app em primeiro plano, sem outra janela por cima\.$/i.exec(txt);
+    if (m) return N('Test again with the app in the foreground, with no other window on top.', 'Prueba de nuevo con la app en primer plano, sin otra ventana encima.');
+    m = /^O mouse está reportando ([\d.,]+) Hz\. Se ele suporta 1000 Hz ou mais, suba no software do fabricante \(G Hub, Synapse, etc\.\) e teste de novo\.$/i.exec(txt);
+    if (m) return N('The mouse is reporting ' + m[1] + ' Hz. If it supports 1000 Hz or more, raise it in the manufacturer software (G Hub, Synapse, etc.) and test again.', 'El ratón está informando ' + m[1] + ' Hz. Si soporta 1000 Hz o más, súbelo en el software del fabricante (G Hub, Synapse, etc.) y prueba de nuevo.');
+    m = /^Taxa instável costuma ser receptor sem fio longe do mouse, hub USB ou porta frontal\. Teste numa porta traseira da placa-mãe\.$/i.exec(txt);
+    if (m) return N('An unstable rate is usually a wireless receiver far from the mouse, a USB hub or a front port. Test on a rear motherboard port.', 'Una tasa inestable suele ser un receptor inalámbrico lejos del ratón, un hub USB o un puerto frontal. Prueba en un puerto trasero de la placa base.');
+
+    // Medições longas do dashboard.
+    m = /^Medir o gargalo neste jogo\? Depois de confirmar, volte para ele e jogue normalmente\. Contam (\d+) segundos com o jogo na tela\.$/i.exec(txt);
+    if (m) return N('Measure the bottleneck in this game? After confirming, go back to it and play normally. ' + m[1] + ' seconds count with the game on screen.', '¿Medir el cuello de botella en este juego? Después de confirmar, vuelve a él y juega normalmente. Cuentan ' + m[1] + ' segundos con el juego en pantalla.');
+    m = /^Seu PC tem ([\d.,]+) GB, o que basta para jogar: quem encheu a memória foram os programas abertos\. Feche o navegador e o que não estiver usando antes de jogar\.$/i.exec(txt);
+    if (m) return N('Your PC has ' + m[1] + ' GB, which is enough to play: open programs filled the memory. Close the browser and anything you are not using before playing.', 'Tu PC tiene ' + m[1] + ' GB, lo que basta para jugar: los programas abiertos llenaron la memoria. Cierra el navegador y lo que no uses antes de jugar.');
+    m = /^Calcula o jogo: física, NPCs e scripts\. O jogo depende de um núcleo principal, então vale o mais ocupado \(todos juntos: ([\d.,]+)%\)\.$/i.exec(txt);
+    if (m) return N('The game computes: physics, NPCs and scripts. The game depends on one main core, so the busiest one counts (all together: ' + m[1] + '%).', 'El juego calcula: física, NPCs y scripts. El juego depende de un núcleo principal, así que vale el más ocupado (todos juntos: ' + m[1] + '%).');
+    m = /^Guarda o jogo e os programas abertos\. Este é o pico de uso(.*)$/i.exec(txt);
+    if (m) return N('Holds the game and open programs. This is peak usage' + m[1], 'Guarda el juego y los programas abiertos. Este es el pico de uso' + m[1]);
+
+    // Mensagens cruas do motor.
+    if (/^o Windows nao deixou voltar o DNS ao automatico\.$/i.test(txt)) return N('Windows would not restore DNS to automatic.', 'Windows no dejó volver el DNS a automático.');
+    m = /^o Windows nao deixou voltar o DNS ao automatico\. Precisa de administrador\.$/i.exec(txt);
+    if (m) return N('Windows would not restore DNS to automatic. Needs administrator.', 'Windows no dejó volver el DNS a automático. Necesita administrador.');
+    m = /^VL_ERRO:\s*(.+)$/i.exec(txt);
+    if (m) return N('VL_ERRO: ' + (traduzirExato(m[1]) || traduzirPadrao(m[1]) || m[1]), 'VL_ERRO: ' + (traduzirExato(m[1]) || traduzirPadrao(m[1]) || m[1]));
     return null;
   }
 
