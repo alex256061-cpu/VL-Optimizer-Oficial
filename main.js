@@ -108,6 +108,21 @@ function gravarIdioma(lang) {
   } catch (e) { }
   return l;
 }
+function traduzirNotificacaoMain(texto) {
+  const lang = lerIdioma();
+  if (lang === 'pt') return String(texto || '');
+  let t = String(texto || '');
+  if (lang === 'en') {
+    t = t.replace(/^Modo automático ativo para /i, 'Automatic mode active for ')
+      .replace(/^Modo automático desligado/i, 'Automatic mode off')
+      .replace(/Game Boost parcial: /i, 'Partial Game Boost: ');
+  } else {
+    t = t.replace(/^Modo automático ativo para /i, 'Modo automático activo para ')
+      .replace(/^Modo automático desligado/i, 'Modo automático desactivado')
+      .replace(/Game Boost parcial: /i, 'Game Boost parcial: ');
+  }
+  return t;
+}
 function lerConsentTelemetria() {
   try {
     const j = JSON.parse(fs.readFileSync(TEL_CONSENT_FILE, "utf8"));
@@ -1501,7 +1516,7 @@ app.whenReady().then(async () => {
   feat.setAutoNotifier((texto) => {
     try {
       if (!Notification.isSupported()) return;
-      const n = new Notification({ title: MARCA.nome, body: String(texto).slice(0, 200), silent: false });
+      const n = new Notification({ title: MARCA.nome, body: traduzirNotificacaoMain(String(texto)).slice(0, 200), silent: false });
       n.on('click', () => { if (win && !win.isDestroyed()) { win.show(); win.focus(); } });
       n.show();
     } catch (e) {}

@@ -15,6 +15,11 @@
     { id: 'en', nome: 'English' },
     { id: 'es', nome: 'Español' },
   ];
+  var NOMES_IDIOMA = {
+    pt: { pt: 'Português', en: 'English', es: 'Español' },
+    en: { pt: 'Portuguese', en: 'English', es: 'Spanish' },
+    es: { pt: 'Portugués', en: 'Inglés', es: 'Español' },
+  };
   var TITULO_IDIOMA = { pt: 'Idioma', en: 'Language', es: 'Idioma' };
   var TITULO_ATTR = { pt: 'Idioma da interface', en: 'Interface language', es: 'Idioma de la interfaz' };
   var HTML_LANG = { pt: 'pt-BR', en: 'en-US', es: 'es-ES' };
@@ -223,6 +228,69 @@
       'Não foi possível analisar o sistema agora.': 'Could not analyze the system now.',
       ': apagar faz o jogo baixar ou montar tudo de novo.': ': deleting makes the game download or rebuild everything again.',
       '(o risco na barra) a peça está no limite e não tem mais o que entregar.': '(the bar risk) the part is at its limit and has nothing more to give.',
+      'Preencha e-mail e senha.': 'Fill in email and password.',
+      'Preencha nome, e-mail e senha.': 'Fill in name, email and password.',
+      'Os dois e-mails não são iguais. Confira antes de continuar.': 'The two emails do not match. Check before continuing.',
+      'A senha precisa de pelo menos 8 caracteres.': 'Password must be at least 8 characters.',
+      'Aceite os termos de uso para criar a conta.': 'Accept the terms of use to create the account.',
+      'E-mail ou senha incorretos.': 'Wrong email or password.',
+      'Não foi possível entrar. Confira o e-mail e a senha e tente de novo.': 'Could not sign in. Check the email and password and try again.',
+      'Crie sua conta': 'Create your account',
+      'Leva 30 segundos. Medir o seu PC não custa nada.': 'Takes 30 seconds. Measuring your PC is free.',
+      'Sem base': 'No baseline',
+      'O medidor não iniciou.': 'The meter did not start.',
+      'O medidor precisa de administrador: o Windows bloqueia a leitura de quadros sem ele. Use "Reabrir como admin" no topo.': 'The meter needs administrator rights: Windows blocks frame reading without it. Use "Reopen as admin" at the top.',
+      'Abra um jogo: ele aparece aqui sozinho em poucos segundos.': 'Open a game: it appears here by itself in a few seconds.',
+      'Jogue sem DLSS e marque a base. Depois ligue o DLSS no jogo: o ganho aparece aqui e no FPS na tela.': 'Play without DLSS and mark the baseline. Then enable DLSS in the game: the gain appears here and in the on-screen FPS.',
+      'Núcleo mais rápido': 'Fastest core',
+      'Não detectado': 'Not detected',
+      'Nada aplicado ainda': 'Nothing applied yet',
+      'Tudo no ponto': 'Everything in place',
+      'Ver as otimizações': 'View optimizations',
+      'Não foi possível verificar.': 'Could not check.',
+      'Não foi possível marcar a base.': 'Could not mark the baseline.',
+      'A gravação falhou.': 'Recording failed.',
+      'Abra o jogo antes de gravar.': 'Open the game before recording.',
+      'Relatório copiado. É só colar no Discord ou no suporte.': 'Report copied. Just paste it on Discord or support.',
+      'Não foi possível copiar o relatório.': 'Could not copy the report.',
+      'Lendo as peças deste PC…': 'Reading this PC’s parts…',
+      'Nenhuma gravação ainda.': 'No recording yet.',
+      'Otimizações aplicadas': 'Optimizations applied',
+      'Aplicar recomendados': 'Apply recommended',
+      'Desative o que você não usa logo ao ligar o PC.': 'Disable what you don’t use right at PC startup.',
+      'Buscar ajuste (ex.: Edge, notificação, tela azul)…': 'Search tweak (e.g. Edge, notification, blue screen)…',
+      'Buscar ajuste (ex.: Edge, notificação, tela azul)...': 'Search tweak (e.g. Edge, notification, blue screen)...',
+      'Arquivos com mais de 1 dia que a limpeza pode remover.': 'Files older than 1 day that cleanup can remove.',
+      'Apagar esta gravação': 'Delete this recording',
+      'Apagar': 'Delete',
+      'Aparece com o jogo em': 'Appears with the game in',
+      '(borderless). Em tela cheia exclusiva o Windows não deixa nenhum programa desenhar por cima: troque o modo de tela no jogo.': '(borderless). In exclusive fullscreen Windows does not let any program draw on top: change the screen mode in the game.',
+      'Aparece com o jogo em janela ou tela cheia sem bordas (borderless). Em tela cheia exclusiva o Windows não deixa nenhum programa desenhar por cima: troque o modo de tela no jogo.': 'Appears with the game in windowed or borderless fullscreen mode. In exclusive fullscreen Windows does not let any program draw on top: change the screen mode in the game.',
+      'Ligado. Este ajuste não tem como voltar: a partir daqui o Windows gerencia o arquivo de paginação.': 'On. This tweak cannot be reverted: from now on Windows manages the paging file.',
+      'Nenhum ajuste encontrado para essa busca.': 'No tweak found for this search.',
+      'Precisa de administrador. Clique em "Reabrir como admin" na faixa vermelha no topo da tela.': 'Needs administrator. Click "Reopen as admin" on the red bar at the top.',
+      'Seu PC está com um DNS personalizado que não é nenhum destes.': 'Your PC has a custom DNS that is not one of these.',
+      'Nenhum app configurado para abrir com o Windows.': 'No app is set to open with Windows.',
+      'Ative o DLSS/FSR no menu do jogo': 'Enable DLSS/FSR in the game menu',
+      'Duração da gravação': 'Recording duration',
+      'FPS na tela': 'FPS on screen',
+      'Grave o "Antes" no jogo': 'Record the "Before" in the game',
+      'Mostrar FPS na tela': 'Show FPS on screen',
+      'Nome da gravação': 'Recording name',
+      'Um contador pequeno por cima do jogo. Não recebe clique nem tira o foco do jogo.': 'A small counter over the game. It does not receive clicks or take focus from the game.',
+      'Medido pelo Windows (PresentMon), sem mexer no jogo: seguro com anti-cheat.': 'Measured by Windows (PresentMon), without touching the game: safe with anti-cheat.',
+      'Jogue sem DLSS, marque a base e depois ligue o DLSS no jogo: o ganho aparece aqui e no FPS na tela.': 'Play without DLSS, mark the baseline and then enable DLSS in the game: the gain appears here and in the on-screen FPS.',
+      'O Windows já vem assim.': 'Windows already comes like this.',
+      'Grave o mesmo trecho do jogo duas vezes e veja o ganho real de ativar DLSS, FSR ou qualquer otimização.': 'Record the same part of the game twice and see the real gain from enabling DLSS, FSR or any optimization.',
+      'tela cheia sem bordas': 'borderless fullscreen',
+      'Segoe UI': 'Segoe UI',
+      'Segoe UI Variable': 'Segoe UI Variable',
+      'Precisa de administrador.': 'Needs administrator.',
+      'Clique em "Reabrir como admin" na faixa vermelha no topo da tela.': 'Click "Reopen as admin" on the red bar at the top.',
+      'Ligado.': 'On.',
+      'Desligado.': 'Off.',
+      'Vale depois de reiniciar o PC.': 'Takes effect after restarting the PC.',
+      'Vale depois de reiniciar o PC': 'Takes effect after restarting the PC',
     },
     es: {
       'Boa tarde,': 'Buenas tardes,',
@@ -342,6 +410,69 @@
       'Não foi possível analisar o sistema agora.': 'No se pudo analizar el sistema ahora.',
       ': apagar faz o jogo baixar ou montar tudo de novo.': ': borrarlo hace que el juego descargue o reconstruya todo de nuevo.',
       '(o risco na barra) a peça está no limite e não tem mais o que entregar.': '(el riesgo en la barra) la pieza está al límite y no tiene más que dar.',
+      'Preencha e-mail e senha.': 'Completa correo y contraseña.',
+      'Preencha nome, e-mail e senha.': 'Completa nombre, correo y contraseña.',
+      'Os dois e-mails não são iguais. Confira antes de continuar.': 'Los dos correos no son iguales. Compruébalo antes de continuar.',
+      'A senha precisa de pelo menos 8 caracteres.': 'La contraseña necesita al menos 8 caracteres.',
+      'Aceite os termos de uso para criar a conta.': 'Acepta los términos de uso para crear la cuenta.',
+      'E-mail ou senha incorretos.': 'Correo o contraseña incorrectos.',
+      'Não foi possível entrar. Confira o e-mail e a senha e tente de novo.': 'No se pudo entrar. Comprueba el correo y la contraseña e inténtalo de nuevo.',
+      'Crie sua conta': 'Crea tu cuenta',
+      'Leva 30 segundos. Medir o seu PC não custa nada.': 'Tarda 30 segundos. Medir tu PC es gratis.',
+      'Sem base': 'Sin base',
+      'O medidor não iniciou.': 'El medidor no se inició.',
+      'O medidor precisa de administrador: o Windows bloqueia a leitura de quadros sem ele. Use "Reabrir como admin" no topo.': 'El medidor necesita administrador: Windows bloquea la lectura de fotogramas sin él. Usa "Reabrir como admin" arriba.',
+      'Abra um jogo: ele aparece aqui sozinho em poucos segundos.': 'Abre un juego: aparece aquí solo en unos segundos.',
+      'Jogue sem DLSS e marque a base. Depois ligue o DLSS no jogo: o ganho aparece aqui e no FPS na tela.': 'Juega sin DLSS y marca la base. Después activa DLSS en el juego: la ganancia aparece aquí y en los FPS en pantalla.',
+      'Núcleo mais rápido': 'Núcleo más rápido',
+      'Não detectado': 'No detectado',
+      'Nada aplicado ainda': 'Nada aplicado todavía',
+      'Tudo no ponto': 'Todo en su punto',
+      'Ver as otimizações': 'Ver las optimizaciones',
+      'Não foi possível verificar.': 'No se pudo comprobar.',
+      'Não foi possível marcar a base.': 'No se pudo marcar la base.',
+      'A gravação falhou.': 'La grabación falló.',
+      'Abra o jogo antes de gravar.': 'Abre el juego antes de grabar.',
+      'Relatório copiado. É só colar no Discord ou no suporte.': 'Informe copiado. Sólo pégalo en Discord o en soporte.',
+      'Não foi possível copiar o relatório.': 'No se pudo copiar el informe.',
+      'Lendo as peças deste PC…': 'Leyendo las piezas de este PC…',
+      'Nenhuma gravação ainda.': 'Ninguna grabación todavía.',
+      'Otimizações aplicadas': 'Optimizaciones aplicadas',
+      'Aplicar recomendados': 'Aplicar recomendados',
+      'Desative o que você não usa logo ao ligar o PC.': 'Desactiva lo que no uses al encender el PC.',
+      'Buscar ajuste (ex.: Edge, notificação, tela azul)…': 'Buscar ajuste (ej.: Edge, notificación, pantalla azul)…',
+      'Buscar ajuste (ex.: Edge, notificação, tela azul)...': 'Buscar ajuste (ej.: Edge, notificación, pantalla azul)...',
+      'Arquivos com mais de 1 dia que a limpeza pode remover.': 'Archivos de más de 1 día que la limpieza puede eliminar.',
+      'Apagar esta gravação': 'Borrar esta grabación',
+      'Apagar': 'Borrar',
+      'Aparece com o jogo em': 'Aparece con el juego en',
+      '(borderless). Em tela cheia exclusiva o Windows não deixa nenhum programa desenhar por cima: troque o modo de tela no jogo.': '(borderless). En pantalla completa exclusiva Windows no deja que ningún programa dibuje encima: cambia el modo de pantalla en el juego.',
+      'Aparece com o jogo em janela ou tela cheia sem bordas (borderless). Em tela cheia exclusiva o Windows não deixa nenhum programa desenhar por cima: troque o modo de tela no jogo.': 'Aparece con el juego en ventana o pantalla completa sin bordes. En pantalla completa exclusiva Windows no deja que ningún programa dibuje encima: cambia el modo de pantalla en el juego.',
+      'Ligado. Este ajuste não tem como voltar: a partir daqui o Windows gerencia o arquivo de paginação.': 'Activado. Este ajuste no se puede revertir: a partir de ahora Windows gestiona el archivo de paginación.',
+      'Nenhum ajuste encontrado para essa busca.': 'Ningún ajuste encontrado para esta búsqueda.',
+      'Precisa de administrador. Clique em "Reabrir como admin" na faixa vermelha no topo da tela.': 'Necesita administrador. Haz clic en "Reabrir como admin" en la barra roja de arriba.',
+      'Seu PC está com um DNS personalizado que não é nenhum destes.': 'Tu PC tiene un DNS personalizado que no es ninguno de estos.',
+      'Nenhum app configurado para abrir com o Windows.': 'Ninguna app configurada para abrirse con Windows.',
+      'Ative o DLSS/FSR no menu do jogo': 'Activa DLSS/FSR en el menú del juego',
+      'Duração da gravação': 'Duración de la grabación',
+      'FPS na tela': 'FPS en pantalla',
+      'Grave o "Antes" no jogo': 'Graba el "Antes" en el juego',
+      'Mostrar FPS na tela': 'Mostrar FPS en pantalla',
+      'Nome da gravação': 'Nombre de la grabación',
+      'Um contador pequeno por cima do jogo. Não recebe clique nem tira o foco do jogo.': 'Un contador pequeño sobre el juego. No recibe clics ni quita el foco del juego.',
+      'Medido pelo Windows (PresentMon), sem mexer no jogo: seguro com anti-cheat.': 'Medido por Windows (PresentMon), sin tocar el juego: seguro con anti-cheat.',
+      'Jogue sem DLSS, marque a base e depois ligue o DLSS no jogo: o ganho aparece aqui e no FPS na tela.': 'Juega sin DLSS, marca la base y después activa DLSS en el juego: la ganancia aparece aquí y en los FPS en pantalla.',
+      'O Windows já vem assim.': 'Windows ya viene así.',
+      'Grave o mesmo trecho do jogo duas vezes e veja o ganho real de ativar DLSS, FSR ou qualquer otimização.': 'Graba el mismo tramo del juego dos veces y mira la ganancia real de activar DLSS, FSR o cualquier optimización.',
+      'tela cheia sem bordas': 'pantalla completa sin bordes',
+      'Segoe UI': 'Segoe UI',
+      'Segoe UI Variable': 'Segoe UI Variable',
+      'Precisa de administrador.': 'Necesita administrador.',
+      'Clique em "Reabrir como admin" na faixa vermelha no topo da tela.': 'Haz clic en "Reabrir como admin" en la barra roja de arriba.',
+      'Ligado.': 'Activado.',
+      'Desligado.': 'Desactivado.',
+      'Vale depois de reiniciar o PC.': 'Surte efecto tras reiniciar el PC.',
+      'Vale depois de reiniciar o PC': 'Surte efecto tras reiniciar el PC',
     },
   };
   Object.assign(FALLBACK.en, EXTRAS.en);
@@ -364,6 +495,29 @@
     return String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   }
 
+  // Alguns termos nunca podem ser traduzidos: marca, jogo, API e sigla técnica.
+  // A tradução automática às vezes troca Steam por "vapor", FiveM por "CincoM",
+  // FSR por "IEF", Windows por "Ventanas". Corrigimos usando o texto original.
+  function corrigirTermos(original, traduzido) {
+    var src = String(original || '');
+    var out = String(traduzido == null ? '' : traduzido);
+    if (!out) return out;
+    if (/steam/i.test(src) && !/steam/i.test(out)) out = out.replace(/vapor(?:\s+de\s+(?:água|agua))?/gi, 'Steam');
+    if (/fivem/i.test(src) && !/fivem/i.test(out)) out = out.replace(/cinco\s*m/gi, 'FiveM');
+    if (/\bfsr\b/i.test(src) && !/\bfsr\b/i.test(out)) out = out.replace(/\bief\b/gi, 'FSR');
+    if (/re-?size\s*bar/i.test(src) && !/re-?size\s*bar/i.test(out)) {
+      out = out.replace(/cambiar el tamaño de la barra/gi, 'Re-Size BAR').replace(/redimensionar la barra/gi, 'Re-Size BAR');
+    }
+    if (/vl\s*optimizer/i.test(src) && !/vl\s*optimizer/i.test(out)) {
+      out = out.replace(/optimizador de vl|vl optimizador/gi, 'VL Optimizer');
+    }
+    if (/\bwindows\b/i.test(src) && !/\bwindows\b/i.test(out)) out = out.replace(/\bventanas\b/gi, 'Windows');
+    if (/\bsegoe\s+ui\b/i.test(src) && !/segoe\s+ui/i.test(out)) out = out.replace(/\bsegoe\s+ui\b/gi, 'Segoe UI');
+    if (/\bnvidia\b/i.test(src) && !/nvidia/i.test(out)) out = out.replace(/\bnvidia\b/gi, 'NVIDIA');
+    if (/\bamd\b/i.test(src) && !/\bamd\b/i.test(out)) out = out.replace(/\bamd\b/gi, 'AMD');
+    return out;
+  }
+
   function traduzirExato(s) {
     if (!s || !lang || lang === 'pt') return null;
     var mapa = DADOS[lang];
@@ -372,7 +526,7 @@
     if (!k) return null;
     if (Object.prototype.hasOwnProperty.call(mapa, k)) {
       var v = mapa[k];
-      return typeof v === 'string' ? v : null;
+      return typeof v === 'string' ? corrigirTermos(s, v) : null;
     }
     return null;
   }
@@ -404,23 +558,161 @@
   function traduzirPadrao(s) {
     if (!lang || lang === 'pt') return null;
     var txt = normalizar(s);
-    var m;
+    var m, en = lang === 'en';
+    var N = (a, b) => en ? a : b;
+    var titulo = (x) => traduzirExato(x) || x;
+
+    // Saudação com o nome do usuário.
     m = /^(Bom dia|Boa tarde|Boa noite)(,\s*)(.*)$/i.exec(txt);
     if (m) {
-      var saud = m[1].toLowerCase() === 'bom dia' ? (lang === 'en' ? 'Good morning' : 'Buenos días')
-        : m[1].toLowerCase() === 'boa tarde' ? (lang === 'en' ? 'Good afternoon' : 'Buenas tardes')
-          : (lang === 'en' ? 'Good evening' : 'Buenas noches');
+      var saud = m[1].toLowerCase() === 'bom dia' ? N('Good morning', 'Buenos días')
+        : m[1].toLowerCase() === 'boa tarde' ? N('Good afternoon', 'Buenas tardes')
+          : N('Good evening', 'Buenas noches');
       return saud + m[2] + m[3];
     }
-    m = /^(\d+)\s+de\s+(\d+)$/i.exec(txt);
-    if (m) return lang === 'en' ? m[1] + ' of ' + m[2] : m[1] + ' de ' + m[2];
-    m = /^(\d+)\s+de\s+(\d+)\s+(aplicados?|recomendados?)$/i.exec(txt);
+
+    // Contadores e botões das páginas de otimização.
+    m = /^(\d+)\s+de\s+(\d+)\s+ajustes\s+ligados$/i.exec(txt);
+    if (m) return en ? m[1] + ' of ' + m[2] + ' tweaks on' : m[1] + ' de ' + m[2] + ' ajustes activados';
+    m = /^(\d+)\s+de\s+(\d+)\s+ligados$/i.exec(txt);
+    if (m) return en ? m[1] + ' of ' + m[2] + ' on' : m[1] + ' de ' + m[2] + ' activados';
+    m = /^Aplicando\s+(\d+)\s+de\s+(\d+)…$/i.exec(txt);
+    if (m) return N('Applying ' + m[1] + ' of ' + m[2] + '…', 'Aplicando ' + m[1] + ' de ' + m[2] + '…');
+    m = /^Aplicar recomendados\s+\((\d+)\)$/i.exec(txt);
+    if (m) return N('Apply recommended (' + m[1] + ')', 'Aplicar recomendados (' + m[1] + ')');
+    if (/^Recomendados aplicados\s*✓?$/i.test(txt)) return N('Recommended applied ✓', 'Recomendados aplicados ✓');
+    if (/^Rodando…$/.test(txt)) return N('Running…', 'Ejecutando…');
+    if (/^Aplicando…$/.test(txt)) return N('Applying…', 'Aplicando…');
+    if (/^Verificando…$/.test(txt)) return N('Checking…', 'Comprobando…');
+    m = /^(\d+)\s+de\s+(\d+)\s+ajustes aplicados\.\s*(.*)$/i.exec(txt);
     if (m) {
-      var suf = m[3].toLowerCase().startsWith('aplic') ? (lang === 'en' ? 'applied' : 'aplicados') : (lang === 'en' ? 'recommended' : 'recomendados');
-      return m[1] + ' ' + (lang === 'en' ? 'of' : 'de') + ' ' + m[2] + ' ' + suf;
+      var resto = m[4] || '';
+      var mr = /^(\d+)\s+(vale|valem) depois de reiniciar o PC\.$/i.exec(resto);
+      if (mr) resto = en ? (' ' + mr[1] + (mr[1] === '1' ? ' takes effect' : ' take effect') + ' after restarting the PC.')
+        : (' ' + mr[1] + ' ' + (mr[1] === '1' ? 'vale' : 'valen') + ' tras reiniciar el PC.');
+      return (en ? m[1] + ' of ' + m[2] + ' tweaks applied.' : m[1] + ' de ' + m[2] + ' ajustes aplicados.') + resto;
     }
-    if (/^de\s+/i.test(txt)) return (lang === 'en' ? 'of ' : 'de ') + txt.slice(3);
+    m = /^(\d+)\s+(pendente|pendentes)$/i.exec(txt);
+    if (m) return N(m[1] + ' ' + (m[2] === 'pendente' ? 'pending' : 'pending'), m[1] + ' ' + (m[2] === 'pendente' ? 'pendiente' : 'pendientes'));
+    m = /^Ver (a pendente|as\s+(\d+) pendentes)$/i.exec(txt);
+    if (m) return m[2] ? N('View the ' + m[2] + ' pending', 'Ver las ' + m[2] + ' pendientes') : N('View the pending one', 'Ver la pendiente');
+    m = /^Falta só (.+?)\.$/i.exec(txt);
+    if (m) return N('Only ' + titulo(m[1]) + ' is missing.', 'Sólo falta ' + titulo(m[1]) + '.');
+    m = /^Faltam (\d+) otimizações, a começar por (.+?)\.$/i.exec(txt);
+    if (m) return N(m[1] + ' optimizations are missing, starting with ' + titulo(m[2]) + '.', 'Faltan ' + m[1] + ' optimizaciones, empezando por ' + titulo(m[2]) + '.');
+    if (/^Todos os ajustes recomendados para o seu PC estão ligados\./i.test(txt)) {
+      return N('All recommended tweaks for your PC are on. Any of them can be turned off whenever you want.', 'Todos los ajustes recomendados para tu PC están activados. Cualquiera puede desactivarse cuando quieras.');
+    }
+    m = /^(\d+)\s+(app abre|apps abrem) junto com o Windows\.$/i.exec(txt);
+    if (m) return N(m[1] + ' ' + (m[1] === '1' ? 'app opens' : 'apps open') + ' with Windows.', m[1] + ' ' + (m[1] === '1' ? 'app se abre' : 'apps se abren') + ' con Windows.');
+    m = /^(.+) de temporários para limpar\.$/i.exec(txt);
+    if (m) return N(m[1] + ' of temporary files to clean.', m[1] + ' de temporales para limpiar.');
+    m = /^(\d+)\s+(vale|valem) depois de reiniciar o PC\.$/i.exec(txt);
+    if (m) return N(m[1] + (m[1] === '1' ? ' takes effect' : ' take effect') + ' after restarting the PC.', m[1] + (m[1] === '1' ? ' vale' : ' valen') + ' tras reiniciar el PC.');
+    m = /^(\d+)\s+de\s+(\d+)$/i.exec(txt);
+    if (m) return en ? m[1] + ' of ' + m[2] : m[1] + ' de ' + m[2];
+    if (/^de\s+/i.test(txt)) return (en ? 'of ' : 'de ') + txt.slice(3);
+
+    // Última execução ("há 2 h", "há 3 dias").
+    m = /^última vez há (.+)$/i.exec(txt);
+    if (m) {
+      var dur = m[1].replace(/^(\d+)\s*dias?$/i, en ? '$1 days' : '$1 días')
+        .replace(/^(\d+)\s*min$/i, '$1 min')
+        .replace(/^(\d+)\s*h$/i, '$1 h');
+      return N('last time ' + dur + ' ago', 'última vez hace ' + dur);
+    }
+
+    // Toasts: "Título: ligado.", "Título: desligado, voltou como estava." etc.
+    m = /^O Windows já vem assim\.\s*(.+)$/i.exec(txt);
+    if (m) {
+      var depois = traduzirExato(m[1]) || traduzirPadrao(m[1]) || m[1];
+      return N('Windows already comes like this. ' + depois, 'Windows ya viene así. ' + depois);
+    }
+    m = /^(.+?):\s*ligado\.\s*Vale depois de reiniciar o PC\.$/i.exec(txt);
+    if (m) return N(titulo(m[1]) + ': on. Takes effect after restarting the PC.', titulo(m[1]) + ': activado. Surte efecto tras reiniciar el PC.');
+    m = /^(.+?):\s*(ligado|desligado|concluído)\.$/i.exec(txt);
+    if (m) {
+      var suf = m[2].toLowerCase();
+      var sfx = suf === 'ligado' ? N('on', 'activado') : suf === 'desligado' ? N('off', 'desactivado') : N('done', 'completado');
+      return titulo(m[1]) + ': ' + sfx + '.';
+    }
+    m = /^(.+?):\s*desligado, voltou como estava\.$/i.exec(txt);
+    if (m) return N(titulo(m[1]) + ': off, returned to how it was.', titulo(m[1]) + ': desactivado, volvió como estaba.');
+    m = /^(.+?):\s*não foi possível (aplicar|desfazer|concluir)\.$/i.exec(txt);
+    if (m) return N(titulo(m[1]) + ': could not ' + (m[2] === 'aplicar' ? 'apply' : m[2] === 'desfazer' ? 'undo' : 'finish') + '.', titulo(m[1]) + ': no se pudo ' + (m[2] === 'aplicar' ? 'aplicar' : m[2] === 'desfazer' ? 'deshacer' : 'completar') + '.');
+    m = /^(.+?):\s*(.+)$/.exec(txt);
+    if (m) {
+      var mt = traduzirExato(m[2]) || null;
+      var tt = traduzirExato(m[1]) || titulo(m[1]);
+      if (mt && tt !== m[1]) return tt + ': ' + mt;
+    }
+
+    // Login / validação / confirms.
+    m = /^Falha de conexão:\s*(.+)$/i.exec(txt);
+    if (m) return N('Connection failed: ' + m[1], 'Error de conexión: ' + m[1]);
+    if (/^Aplicar (\d+) ajustes? recomendados?\?$/i.test(txt)) {
+      m = /^Aplicar (\d+) ajustes? recomendados?\?$/i.exec(txt);
+      return N('Apply ' + m[1] + ' recommended tweak' + (m[1] === '1' ? '' : 's') + '?', '¿Aplicar ' + m[1] + ' ajuste' + (m[1] === '1' ? '' : 's') + ' recomendado' + (m[1] === '1' ? '' : 's') + '?');
+    }
+    if (/^Todos têm volta: dá para desligar um por um depois\.$/.test(txt)) return N('All can be reverted: you can turn them off one by one later.', 'Todos se pueden revertir: puedes desactivarlos uno por uno después.');
+    if (/^Depois disso não dá para recuperar os arquivos que estão nela\.$/.test(txt)) return N('After that you cannot recover the files in it.', 'Después de eso no podrás recuperar los archivos que contiene.');
+    m = /^Remover o OptiScaler de (.+)\?$/i.exec(txt);
+    if (m) return N('Remove OptiScaler from ' + m[1] + '?', '¿Quitar OptiScaler de ' + m[1] + '?');
+    if (/^Os arquivos originais do jogo voltam para o lugar\.$/.test(txt)) return N('The game original files return to their place.', 'Los archivos originales del juego vuelven a su lugar.');
+    if (/^Este jogo tem anti-cheat\. Continue só se for jogar offline\.$/.test(txt)) return N('This game has anti-cheat. Continue only if you are playing offline.', 'Este juego tiene anti-cheat. Continúa solo si vas a jugar sin conexión.');
+    if (/^Voltar os gráficos do FiveM para como estavam antes do VL\?$/.test(txt)) return N('Restore FiveM graphics to how they were before VL?', '¿Restaurar los gráficos de FiveM como estaban antes de VL?');
+    if (/^Esvaziar a Lixeira\?$/.test(txt)) return N('Empty the Recycle Bin?', '¿Vaciar la Papelera de reciclaje?');
+    m = /^Ligado\s+—\s+clique para voltar como estava$/i.exec(txt);
+    if (m) return N('On — click to return it to how it was', 'Activado — haz clic para volver a como estaba');
+    m = /^Desligado\s+—\s+clique para aplicar$/i.exec(txt);
+    if (m) return N('Off — click to apply', 'Desactivado — haz clic para aplicar');
+    m = /^(\d+)\s+programas?$/i.exec(txt);
+    if (m) return N(m[1] + (m[1] === '1' ? ' program' : ' programs'), m[1] + (m[1] === '1' ? ' programa' : ' programas'));
+    m = /^(.+)\s+de arquivos temporários$/i.exec(txt);
+    if (m) return N(m[1] + ' of temporary files', m[1] + ' de archivos temporales');
+
+    // FPS / informações do PC com valores dinâmicos.
+    m = /^Base\s+([\d.,]+)\s+FPS$/i.exec(txt);
+    if (m) return N('Base ' + m[1] + ' FPS', 'Base ' + m[1] + ' FPS');
+    m = /^Marcada em (.+)\. Abra esse jogo para ver o ganho\.$/i.exec(txt);
+    if (m) return N('Marked in ' + m[1] + '. Open that game to see the gain.', 'Marcada en ' + m[1] + '. Abre ese juego para ver la ganancia.');
+    m = /^Gravando (.+) por (\d+) s\. Volte para o jogo e jogue normalmente\.$/i.exec(txt);
+    if (m) return N('Recording ' + m[1] + ' for ' + m[2] + ' s. Go back to the game and play normally.', 'Grabando ' + m[1] + ' durante ' + m[2] + ' s. Vuelve al juego y juega normalmente.');
+    m = /^Gravando (.+)… (\d+) s$/i.exec(txt);
+    if (m) return N('Recording ' + m[1] + '… ' + m[2] + ' s', 'Grabando ' + m[1] + '… ' + m[2] + ' s');
+    m = /^(\d+) núcleos e (\d+) threads$/i.exec(txt);
+    if (m) return N(m[1] + ' cores and ' + m[2] + ' threads', m[1] + ' núcleos y ' + m[2] + ' hilos');
+    m = /^([\d.,]+) GHz de base$/i.exec(txt);
+    if (m) return N(m[1] + ' GHz base', m[1] + ' GHz de base');
+    m = /^soquete (.+)$/i.exec(txt);
+    if (m) return N('socket ' + m[1], 'zócalo ' + m[1]);
     return null;
+  }
+
+  function traduzirString(s) {
+    if (lang === 'pt') return null;
+    var original = String(s);
+    // Avisos do motor começam com "⚠ "; ícones não entram na chave do dicionário.
+    var prefixo = /^([⚠✅❌•·]+\s*)([\s\S]*)$/.exec(original);
+    if (prefixo) {
+      var corpo = traduzirString(prefixo[2]);
+      if (corpo) return prefixo[1] + corpo;
+    }
+    var exato = traduzirExato(original);
+    if (exato) return exato;
+    // Texto composto no mesmo nó (ex.: hero do dashboard com 3 frases).
+    // Divide antes de aplicar padrões para um regex guloso não engolir o resto.
+    if (/[.!?…]\s+/.test(original)) {
+      var partes = original.split(/(?<=[.!?…])\s+/);
+      var mudou = false;
+      var saida = partes.map(function (parte) {
+        var t = traduzirExato(parte) || traduzirPadrao(parte);
+        if (t) { mudou = true; return t; }
+        return parte;
+      });
+      if (mudou) return saida.join(' ');
+    }
+    return traduzirPadrao(original);
   }
 
   function traduzirTextoNode(node) {
@@ -429,7 +721,7 @@
     if (textoIgnorado(original)) return;
     var anterior = NODOS ? NODOS.get(node) : null;
     if (anterior && anterior.lang === lang && anterior.texto === original) return;
-    var traduzido = traduzirExato(original) || traduzirPadrao(original);
+    var traduzido = traduzirString(original);
     if (!traduzido) return;
     if (traduzido === normalizar(original)) return;
     node.nodeValue = preservarEspacos(original, traduzido);
@@ -441,7 +733,7 @@
     if (!el.closest || el.closest('[data-vl-noi18n],.vl-lang-switch')) return;
     var original = el.getAttribute(attr);
     if (!original || textoIgnorado(original)) return;
-    var traduzido = traduzirExato(original);
+    var traduzido = traduzirString(original);
     if (!traduzido || traduzido === original) return;
     el.setAttribute(attr, traduzido);
   }
@@ -537,7 +829,8 @@
     for (var i = 0; i < LANGS.length; i++) {
       var l = LANGS[i];
       var flag = l.id === 'pt' ? 'br' : l.id === 'en' ? 'us' : 'es';
-      botoes += '<button type="button" class="vl-lang-btn' + (l.id === lang ? ' on' : '') + '" data-lang="' + l.id + '" title="' + l.nome + '" aria-label="' + l.nome + '" aria-pressed="' + (l.id === lang ? 'true' : 'false') + '">' + svgBandeira(flag) + '<span>' + l.id.toUpperCase() + '</span></button>';
+      var nome = (NOMES_IDIOMA[lang] && NOMES_IDIOMA[lang][l.id]) || l.nome;
+      botoes += '<button type="button" class="vl-lang-btn' + (l.id === lang ? ' on' : '') + '" data-lang="' + l.id + '" title="' + nome + '" aria-label="' + nome + '" aria-pressed="' + (l.id === lang ? 'true' : 'false') + '">' + svgBandeira(flag) + '<span>' + l.id.toUpperCase() + '</span></button>';
     }
     box.innerHTML = '<div class="vl-lang-title">' + (TITULO_IDIOMA[lang] || 'Idioma') + '</div><div class="vl-lang-btns" role="group" aria-label="' + (TITULO_ATTR[lang] || 'Idioma') + '">' + botoes + '</div>';
     var sidebar = document.querySelector('.sidebar');
@@ -592,6 +885,34 @@
     document.head.appendChild(s);
   }
 
+  function traduzirMensagem(msg) {
+    if (lang === 'pt') return String(msg || '');
+    return String(msg || '').split('\n').map(function (linha) {
+      var b = /^(\s*[•\-]\s*)(.*)$/.exec(linha);
+      if (b) return b[1] + (traduzirString(b[2]) || b[2]);
+      return traduzirString(linha) || linha;
+    }).join('\n');
+  }
+
+  function instalarNativos() {
+    if (window.__vlNativosI18n) return;
+    window.__vlNativosI18n = true;
+    var c = window.confirm;
+    if (typeof c === 'function') {
+      window.confirm = function (mensagem) {
+        try { return c.call(window, lang === 'pt' ? mensagem : traduzirMensagem(mensagem)); }
+        catch (e) { return c.call(window, mensagem); }
+      };
+    }
+    var a = window.alert;
+    if (typeof a === 'function') {
+      window.alert = function (mensagem) {
+        try { return a.call(window, lang === 'pt' ? mensagem : traduzirMensagem(mensagem)); }
+        catch (e) { return a.call(window, mensagem); }
+      };
+    }
+  }
+
   function obterIdiomaSalvo() {
     return new Promise(function (resolve) {
       var pronto = false;
@@ -617,6 +938,7 @@
     lang = await obterIdiomaSalvo();
     try { localStorage.setItem(CHAVE_LOCAL, lang); } catch (e) { }
     css();
+    instalarNativos();
     aplicarAtributosGlobais();
     if (lang !== 'pt') {
       traduzirArvore(document.body);
@@ -633,6 +955,16 @@
       }, { once: true });
     }
   }
+
+  // Gancho de teste (não usado pela tela): permite validar frases dinâmicas
+  // sem abrir um confirm nativo. Não expõe token nem dado do usuário.
+  try {
+    window.__VL_I18N_TEST__ = {
+      traduzir: traduzirMensagem,
+      texto: traduzirString,
+      idioma: function () { return lang; },
+    };
+  } catch (e) { }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', iniciar, { once: true });
