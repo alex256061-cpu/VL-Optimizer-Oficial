@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync, execSync } = require('child_process');
 
-const RAIZ = 'C:\\Users\\lucas larado\\Desktop\\vlotimizeroficial';
+const RAIZ = __dirname;
 const SITE = path.join(RAIZ, 'site');
 const UPD = path.join(SITE, 'atualizacoes');
 const REPO = 'alex256061-cpu/VL-Optimizer-Oficial';

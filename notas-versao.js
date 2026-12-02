@@ -10,6 +10,16 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.106': {
+    novo: [
+      'Seletor de idioma com bandeiras PT / EN / ES em todas as telas do app; a escolha fica salva e vale para login, dashboard, scaling e overlay.',
+      'Traducao completa da interface para portugues, ingles e espanhol, incluindo descricoes dos ajustes, mensagens e textos dinamicos.',
+    ],
+    corrigido: [
+      'O idioma nao e mais perdido ao trocar de tela: fica no data dir do app e e lido por todas as janelas.',
+    ],
+  },
+
   '1.4.105': {
     novo: [
       'Sessao mais resistente: uma unica renovacao de token em voo, erros temporarios (429/5xx/timeout) preservam a sessao local e o logout encerra so a sessao deste PC.',

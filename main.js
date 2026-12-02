@@ -88,6 +88,26 @@ core.setDataDir(dataDir());
 // ex.telemetryConsentSet grava. A tela do Sobre e este módulo precisam ler
 // a mesma fonte, senão o módulo acha que ninguém aceitou nada.
 const TEL_CONSENT_FILE = path.join(dataDir(), "telemetry-consent.json");
+
+// Idioma da interface (pt/en/es). Fica no data dir, então sobrevive a update e
+// vale para TODAS as janelas do app. Não depende de login.
+const IDIOMA_FILE = path.join(dataDir(), 'idioma.json');
+const IDIOMAS_VALIDOS = new Set(['pt', 'en', 'es']);
+function lerIdioma() {
+  try {
+    const j = JSON.parse(fs.readFileSync(IDIOMA_FILE, 'utf8'));
+    return IDIOMAS_VALIDOS.has(String(j && j.lang)) ? String(j.lang) : 'pt';
+  } catch (e) { return 'pt'; }
+}
+function gravarIdioma(lang) {
+  const l = IDIOMAS_VALIDOS.has(String(lang)) ? String(lang) : 'pt';
+  try {
+    const tmp = IDIOMA_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ lang: l }), 'utf8');
+    fs.renameSync(tmp, IDIOMA_FILE);
+  } catch (e) { }
+  return l;
+}
 function lerConsentTelemetria() {
   try {
     const j = JSON.parse(fs.readFileSync(TEL_CONSENT_FILE, "utf8"));
@@ -578,6 +598,7 @@ const CANAIS_LIVRES = new Set([
   'update-status', 'update-install', 'update-check', 'update-open-page',
   'open-site', 'open-scaling-window',
   'gs-minimize', 'gs-maximize', 'gs-close',
+  'idioma-get', 'idioma-set',
 ]);
 
 // ── Bloqueio por PLANO (mesmo modelo do channelAllowed do GDZ) ─────────────
@@ -593,6 +614,7 @@ const CANAIS_SEMPRE_LIVRES = new Set([
   'minimize-window', 'maximize-window', 'close-window',
   'update-status', 'update-install', 'update-check', 'update-open-page',
   'get-hardware', 'get-mem-stats', 'get-recommendations', 'opti-status', 'fivem-gfx-status',
+  'idioma-get', 'idioma-set',
 ]);
 
 const CANAL_FEATURE = {
@@ -731,6 +753,11 @@ const H = (name, fn) => ipcMain.handle(name, async (e, arg) => {
   return fn(arg);
 });
 
+H('idioma-get', () => ({ lang: lerIdioma() }));
+H('idioma-set', (a) => {
+  const lang = gravarIdioma(a && a.lang);
+  return { success: true, lang };
+});
 H('get-user', () => conta.usuario());
 H('check-session', () => conta.sessao());
 H('login', async (a) => { const r = await conta.entrar(a && a.email, a && a.password); esquecerSessao(); if (r && r.success) setTimeout(() => conta.enviarHardware().catch(() => {}), 2500); return r; });
