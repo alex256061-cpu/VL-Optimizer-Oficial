@@ -582,6 +582,7 @@
       try { return traduzirExato(x) || traduzirPadrao(x) || x; }
       catch (e) { return x; }
     };
+    var detalheLow = (x) => String(x).replace(/\bmelhor\b/gi, en ? 'better' : 'mejor').replace(/\bpior\b/gi, en ? 'worse' : 'peor');
 
     // Saudação com o nome do usuário.
     m = /^(Bom dia|Boa tarde|Boa noite)(,\s*)(.*)$/i.exec(txt);
@@ -769,12 +770,12 @@
     // Valores de configuração do GTA RP.
     var valorGta = function (x) {
       var mapa = en
-        ? { 'desligado': 'off', 'desligada': 'off', 'ligada': 'on', 'Normal': 'Normal', 'Alta': 'High', 'Muito alta': 'Very high', 'Ultra': 'Ultra', 'sem bordas': 'borderless', 'janela': 'windowed', 'tela cheia': 'fullscreen' }
-        : { 'desligado': 'desactivado', 'desligada': 'desactivada', 'ligada': 'activada', 'Normal': 'Normal', 'Alta': 'Alta', 'Muito alta': 'Muy alta', 'Ultra': 'Ultra', 'sem bordas': 'sin bordes', 'janela': 'ventana', 'tela cheia': 'pantalla completa' };
+        ? { 'desligado': 'off', 'desligada': 'off', 'ligada': 'on', 'Normal': 'Normal', 'Alta': 'High', 'Muito alta': 'Very high', 'Ultra': 'Ultra', 'sem bordas': 'borderless', 'janela': 'windowed', 'tela cheia': 'fullscreen', 'Nativo': 'Native' }
+        : { 'desligado': 'desactivado', 'desligada': 'desactivada', 'ligada': 'activada', 'Normal': 'Normal', 'Alta': 'Alta', 'Muito alta': 'Muy alta', 'Ultra': 'Ultra', 'sem bordas': 'sin bordes', 'janela': 'ventana', 'tela cheia': 'pantalla completa', 'Nativo': 'Nativo' };
       return mapa[x] || x;
     };
     m = /^Agora: MSAA (.+) · Grama (.+) · Distância estendida (.+) · Frame Scaling (.+) · (.+)$/i.exec(txt);
-    if (m) return N('Now: MSAA ' + valorGta(m[1]) + ' · Grass ' + valorGta(m[2]) + ' · Extended distance ' + valorGta(m[3]) + ' · Frame Scaling ' + m[4] + ' · ' + valorGta(m[5]), 'Ahora: MSAA ' + valorGta(m[1]) + ' · Hierba ' + valorGta(m[2]) + ' · Distancia extendida ' + valorGta(m[3]) + ' · Frame Scaling ' + m[4] + ' · ' + valorGta(m[5]));
+    if (m) return N('Now: MSAA ' + valorGta(m[1]) + ' · Grass ' + valorGta(m[2]) + ' · Extended distance ' + valorGta(m[3]) + ' · Frame Scaling ' + valorGta(m[4]) + ' · ' + valorGta(m[5]), 'Ahora: MSAA ' + valorGta(m[1]) + ' · Hierba ' + valorGta(m[2]) + ' · Distancia extendida ' + valorGta(m[3]) + ' · Frame Scaling ' + valorGta(m[4]) + ' · ' + valorGta(m[5]));
     m = /^(.+) de memória de vídeo$/i.exec(txt);
     if (m) return N(m[1] + ' of video memory', m[1] + ' de memoria de vídeo');
     m = /^driver (.+?)(?:\s+de\s+(.+))?$/i.exec(txt);
@@ -865,10 +866,8 @@
     if (m) return N('stutters increased (1% low ' + m[1] + '% worse)', 'los tirones aumentaron (1% low ' + m[1] + '% peor)');
     m = /^os engasgos diminuíram \(([^)]*)\)$/i.exec(txt);
     if (m) return N('stutters decreased (' + m[1] + ')', 'los tirones disminuyeron (' + m[1] + ')');
-    m = /^FPS médio praticamente igual entre (.+) e (.+)$/i.exec(txt);
-    if (m) return N('average FPS practically the same between ' + m[1] + ' and ' + m[2], 'FPS medio prácticamente igual entre ' + m[1] + ' y ' + m[2]);
     m = /^Agora: MSAA (.+) · Grama (.+) · Distância estendida (.+) · Frame Scaling (.+) · (.+)$/i.exec(txt);
-    if (m) return N('Now: MSAA ' + m[1] + ' · Grass ' + m[2] + ' · Extended distance ' + m[3] + ' · Frame Scaling ' + m[4] + ' · ' + m[5], 'Ahora: MSAA ' + m[1] + ' · Hierba ' + m[2] + ' · Distancia extendida ' + m[3] + ' · Frame Scaling ' + m[4] + ' · ' + m[5]);
+    if (m) return N('Now: MSAA ' + valorGta(m[1]) + ' · Grass ' + valorGta(m[2]) + ' · Extended distance ' + valorGta(m[3]) + ' · Frame Scaling ' + valorGta(m[4]) + ' · ' + valorGta(m[5]), 'Ahora: MSAA ' + valorGta(m[1]) + ' · Hierba ' + valorGta(m[2]) + ' · Distancia extendida ' + valorGta(m[3]) + ' · Frame Scaling ' + valorGta(m[4]) + ' · ' + valorGta(m[5]));
 
     // Dashboard: inicialização, restauração, gargalo e memória.
     m = /^Configurações restauradas \((\d+) otimizaç(?:ão|ões)\)\.$/i.exec(txt);
@@ -952,7 +951,88 @@
     m = /^Guarda o jogo e os programas abertos\. Este é o pico de uso(.*)$/i.exec(txt);
     if (m) return N('Holds the game and open programs. This is peak usage' + m[1], 'Guarda el juego y los programas abiertos. Este es el pico de uso' + m[1]);
 
+    // Página FPS: labels fixos, comparação antes/depois e valores dinâmicos.
+    if (/^Ao vivo$/.test(txt)) return N('Live', 'En vivo');
+    if (/^Medindo$/.test(txt)) return N('Measuring', 'Midiendo');
+    if (/^Ganho ao vivo$/.test(txt)) return N('Live gain', 'Ganancia en vivo');
+    if (/^Marcar base agora$/.test(txt)) return N('Mark baseline now', 'Marcar base ahora');
+    if (/^O que mostrar$/.test(txt)) return N('What to show', 'Qué mostrar');
+    if (/^Comparar antes e depois$/.test(txt)) return N('Compare before and after', 'Comparar antes y después');
+    if (/^Limpar$/.test(txt)) return N('Clear', 'Borrar');
+    if (/^Gravar$/.test(txt)) return N('Record', 'Grabar');
+    if (/^Gravar de novo$/.test(txt)) return N('Record again', 'Grabar de nuevo');
+    if (/^Antes$/.test(txt)) return N('Before', 'Antes');
+    if (/^Depois$/.test(txt)) return N('After', 'Después');
+    if (/^Nativo$/.test(txt)) return N('Native', 'Nativo');
+    if (/^DLSS Qualidade$/.test(txt)) return N('DLSS Quality', 'DLSS Calidad');
+    if (/^janela$/.test(txt)) return N('windowed', 'ventana');
+    if (/^tela cheia sem bordas$/.test(txt)) return N('borderless fullscreen', 'pantalla completa sin bordes');
+    if (/^ou$/.test(txt)) return N('or', 'o');
+    if (/^Aparece com o jogo em$/.test(txt)) return N('Appears with the game in', 'Aparece con el juego en');
+    m = /^\(borderless\)\. Em tela cheia exclusiva o Windows não deixa nenhum programa desenhar por cima: troque o modo de tela no jogo\.$/i.exec(txt);
+    if (m) return N('(borderless). In exclusive fullscreen Windows does not let any program draw on top: change the screen mode in the game.', '(borderless). En pantalla completa exclusiva Windows no deja que ningún programa dibuje encima: cambia el modo de pantalla en el juego.');
+    m = /^(\d+) segundos$/i.exec(txt);
+    if (m) return N(m[1] + ' seconds', m[1] + ' segundos');
+    m = /^Grave o "(.+?)" no mesmo lugar$/i.exec(txt);
+    if (m) return N('Record the "' + detalhe(m[1]) + '" in the same place', 'Graba el "' + detalhe(m[1]) + '" en el mismo lugar');
+    m = /^Ex\.: (.+)$/i.exec(txt);
+    if (m) return N('e.g.: ' + detalhe(m[1]), 'ej.: ' + detalhe(m[1]));
+    m = /^FPS médio praticamente igual entre (.+) e (.+): a diferença está dentro da variação normal\.$/i.exec(txt);
+    if (m) return N('average FPS practically the same between ' + detalhe(m[1]) + ' and ' + detalhe(m[2]) + ': the difference is within normal variation.', 'FPS medio prácticamente igual entre ' + detalhe(m[1]) + ' y ' + detalhe(m[2]) + ': la diferencia está dentro de la variación normal.');
+    m = /^FPS médio praticamente igual entre (.+) e (.+)$/i.exec(txt);
+    if (m) return N('average FPS practically the same between ' + detalhe(m[1]) + ' and ' + detalhe(m[2]), 'FPS medio prácticamente igual entre ' + detalhe(m[1]) + ' y ' + detalhe(m[2]));
+    m = /^"(.+?)" rodou$/i.exec(txt);
+    if (m) return N('"' + detalhe(m[1]) + '" ran', '"' + detalhe(m[1]) + '" corrió');
+    m = /^\s*que "(.+?)", e os engasgos diminuíram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(' than "' + detalhe(m[1]) + '", and stutters decreased (' + detalheLow(m[2]) + ').', ' que "' + detalhe(m[1]) + '", y los tirones disminuyeron (' + detalheLow(m[2]) + ').');
+    m = /^\s*que "(.+?)", mas os engasgos diminuíram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(' than "' + detalhe(m[1]) + '", but stutters decreased (' + detalheLow(m[2]) + ').', ' que "' + detalhe(m[1]) + '", pero los tirones disminuyeron (' + detalheLow(m[2]) + ').');
+    m = /^\s*que "(.+?)", e os engasgos aumentaram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(' than "' + detalhe(m[1]) + '", and stutters increased (' + detalheLow(m[2]) + ').', ' que "' + detalhe(m[1]) + '", y los tirones aumentaron (' + detalheLow(m[2]) + ').');
+    m = /^\s*que "(.+?)", mas os engasgos aumentaram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(' than "' + detalhe(m[1]) + '", but stutters increased (' + detalheLow(m[2]) + ').', ' que "' + detalhe(m[1]) + '", pero los tirones aumentaron (' + detalheLow(m[2]) + ').');
+    m = /^\s*que "(.+?)"\.$/i.exec(txt);
+    if (m) return N(' than "' + detalhe(m[1]) + '".', ' que "' + detalhe(m[1]) + '".');
+    m = /^([\d.,]+)% mais rápido$/i.exec(txt);
+    if (m) return N(m[1] + '% faster', m[1] + '% más rápido');
+    m = /^([\d.,]+)% mais devagar$/i.exec(txt);
+    if (m) return N(m[1] + '% slower', m[1] + '% más lento');
+    m = /^, e os engasgos diminuíram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(', and stutters decreased (' + m[1] + ').', ', y los tirones disminuyeron (' + m[1] + ').');
+    m = /^, mas os engasgos diminuíram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(', but stutters decreased (' + m[1] + ').', ', pero los tirones disminuyeron (' + m[1] + ').');
+    m = /^, e os engasgos aumentaram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(', and stutters increased (' + m[1] + ').', ', y los tirones aumentaron (' + m[1] + ').');
+    m = /^, mas os engasgos aumentaram \(([^)]*)\)\.$/i.exec(txt);
+    if (m) return N(', but stutters increased (' + m[1] + ').', ', pero los tirones aumentaron (' + m[1] + ').');
+    m = /^ que "(.+?)"$/i.exec(txt);
+    if (m) return N(' than "' + m[1] + '"', ' que "' + m[1] + '"');
+    m = /^As gravações são de jogos diferentes \((.+)\): a comparação não vale\.$/i.exec(txt);
+    if (m) return N('The recordings are from different games (' + m[1] + '): the comparison is not valid.', 'Las grabaciones son de juegos diferentes (' + m[1] + '): la comparación no vale.');
+    m = /^Automático(?: \((.+)\))?$/i.exec(txt);
+    if (m) return N('Automatic' + (m[1] ? ' (' + m[1] + ')' : ''), 'Automático' + (m[1] ? ' (' + m[1] + ')' : ''));
+    m = /^Dentro do jogo, aperte <b>(.+?)<\/b>\.$/i.exec(txt);
+    if (m) return N('In the game, press <b>' + m[1] + '</b>.', 'En el juego, pulsa <b>' + m[1] + '</b>.');
+
+    // Resumo de hardware e resultado do gargalo.
+    if (/^Processador:$/i.test(txt)) return N('Processor:', 'Procesador:');
+    if (/^Placa de vídeo:$/i.test(txt)) return N('Video card:', 'Tarjeta gráfica:');
+    if (/^\(integrada\)$/.test(txt)) return N('(integrated)', '(integrada)');
+    m = /^(.+) \(integrada\)$/i.exec(txt);
+    if (m) return N(m[1] + ' (integrated)', m[1] + ' (integrada)');
+    if (/^não detectado$/.test(txt)) return N('not detected', 'no detectado');
+    m = /^Resultado · (.+?) · ([\d.,]+) s de jogo(?: \(medição parcial\))?$/i.exec(txt);
+    if (m) return N('Result · ' + m[1] + ' · ' + m[2] + ' s of game (partial measurement)', 'Resultado · ' + m[1] + ' · ' + m[2] + ' s de juego (medición parcial)');
+    if (/^\(o jogo fechou antes do fim\)$/.test(txt)) return N('(the game closed before the end)', '(el juego se cerró antes del final)');
+    if (/^Desenha a imagem do jogo\. É a peça que você alivia baixando resolução e gráficos\.$/.test(txt)) return N('Draws the game image. It is the part you relieve by lowering resolution and graphics.', 'Dibuja la imagen del juego. Es la pieza que alivias bajando resolución y gráficos.');
+    m = /^Placa de vídeo e processador ficaram com folga\.(.*)$/i.exec(txt);
+    if (m) return N('Video card and processor have headroom.' + detalhe(m[1]), 'Tarjeta gráfica y procesador tienen margen.' + detalhe(m[1]));
+    m = /^O jogo foi limitado pela (.+)\.$/i.exec(txt);
+    if (m) return N('The game was limited by the ' + detalhe(m[1]) + '.', 'El juego fue limitado por la ' + detalhe(m[1]) + '.');
+
     // Mensagens cruas do motor.
+    m = /^nenhuma conta do Steam foi encontrada neste PC\. Entre no Steam uma vez e tente de novo\.$/i.exec(txt);
+    if (m) return N('no Steam account was found on this PC. Sign in to Steam once and try again.', 'no se encontró ninguna cuenta de Steam en este PC. Inicia sesión en Steam una vez e inténtalo de nuevo.');
     if (/^o Windows nao deixou voltar o DNS ao automatico\.$/i.test(txt)) return N('Windows would not restore DNS to automatic.', 'Windows no dejó volver el DNS a automático.');
     m = /^o Windows nao deixou voltar o DNS ao automatico\. Precisa de administrador\.$/i.exec(txt);
     if (m) return N('Windows would not restore DNS to automatic. Needs administrator.', 'Windows no dejó volver el DNS a automático. Necesita administrador.');
@@ -1038,6 +1118,15 @@
         traduzirAtributo(els[i], 'aria-label');
         traduzirAtributo(els[i], 'alt');
         traduzirAtributo(els[i], 'data-tooltip');
+      }
+      // Nomes padrão de gravação ("Antes"/"Depois") chegam como value, não como nó.
+      var vals = host.querySelectorAll('input');
+      for (var j = 0; j < vals.length; j++) {
+        if (vals[j] === document.activeElement || vals[j].dataset.dirty) continue;
+        var v = vals[j].value;
+        if (v !== 'Antes' && v !== 'Depois') continue;
+        var tv = traduzirExato(v);
+        if (tv && tv !== v) vals[j].value = tv;
       }
     }
   }
