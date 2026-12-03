@@ -28,7 +28,12 @@ set search_path = public
 as $$
 begin
   -- auth.uid() é null em service_role (Functions/painel) e não há usuário a validar.
-  if auth.uid() is not null and not public.sou_admin() then
+  -- current_user é o dono da função em resgatar_chave/admin_* (SECURITY DEFINER);
+  -- esse caminho é legítimo e NÃO deve ser bloqueado. Só bloqueia escrita direta
+  -- vinda do PostgREST como authenticated/anon.
+  if auth.uid() is not null
+     and current_user in ('authenticated', 'anon')
+     and not public.sou_admin() then
     if (new.plan               is distinct from old.plan)
        or (new.features        is distinct from old.features)
        or (new.lifetime        is distinct from old.lifetime)
