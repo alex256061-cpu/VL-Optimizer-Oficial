@@ -38,6 +38,7 @@
     live: 'otimizar',
     tweaks: 'otimizar',
     opti: 'otimizar',
+    scaling: 'scaling',
   };
   const PAGE_NAME = {
     desempenho: 'Desempenho', inputlag: 'Mouse e teclado', memoria: 'Memória', limpeza: 'Limpeza', programas: 'Programas', live: 'Internet e live',
@@ -307,7 +308,9 @@
         const before = stamp();
         b.disabled = true; b.textContent = 'Conferindo…';
         const r = await ipcRenderer.invoke('check-session').catch(() => null);
-        if (r && r.success) { user = r.user; paint(); }
+        // O main devolve { valid, user }; o antigo { success, user } vinha de outro
+        // caminho. Aceitar os dois é o que faz o "Já comprei" repintar na hora.
+        if (r && (r.success || r.valid)) { user = r.user; paint(); }
         const unlocked = page ? allowed(page) : !!user && user.plan === 'pro' && stamp() !== before;
         if (unlocked) {
           box.remove();
@@ -325,8 +328,10 @@
       const r = await ipcRenderer.invoke('claim-key', { key: input.value }).catch(() => null);
       btn.disabled = false; btn.textContent = 'Resgatar';
       if (!r || !r.success) { toast((r && r.error) || 'Não foi possível resgatar a chave.'); return; }
-      user = r.user; paint(); box.remove();
-      toast(r.user.lifetime ? 'Chave resgatada: plano vitalício nesta conta.' : 'Chave resgatada: o plano da chave agora está na sua conta.');
+      user = r.user || null; paint(); box.remove();
+      toast(!user ? 'Chave resgatada. Entre de novo para ver o plano novo.'
+        : user.lifetime ? 'Chave resgatada: plano vitalício nesta conta.'
+          : 'Chave resgatada: o plano da chave agora está na sua conta.');
       if (page && allowed(page)) go(page, document.querySelector(`.nav-item[onclick*="'${page}'"]`));
     });
     document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { box.remove(); document.removeEventListener('keydown', esc); } });

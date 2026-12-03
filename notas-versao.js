@@ -10,6 +10,20 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.107': {
+    novo: [
+      'Seguranca: bloqueio das acoes pagas diretamente no processo principal (main), inclusive scaling e canais que nao estavam no mapa.',
+    ],
+    corrigido: [
+      'O app nao vira mais plano pago quando a configuracao do Supabase some ou e adulterada; sem servidor, fica no plano gratuito.',
+      'A URL/chave do Supabase nao pode mais ser trocada por variavel de ambiente no app instalado (so em desenvolvimento/teste).',
+      'Canais sem classificacao agora sao NEGADOS por padrao, em vez de liberados.',
+      'O VL Scaling e as acoes de scaling/Lossless agora exigem o plano completo no backend, nao so o cadeado da tela.',
+      'Modo automatico e limpeza agendada so iniciam com plano pago validado; o desfazer nao reabre executavel sem assinatura e produto esperado.',
+      'Acoes pagas exigem resposta do servidor: sem internet o app fica no que e gratuito, em vez de aceitar licenca offline editavel.',
+    ],
+  },
+
   '1.4.106': {
     novo: [
       'Seletor de idioma com bandeiras PT / EN / ES em todas as telas do app; a escolha fica salva e vale para login, dashboard, scaling e overlay.',

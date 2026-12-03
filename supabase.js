@@ -18,11 +18,17 @@ const MARCA = require('./marca');
 // Preencha depois de criar o projeto no supabase.com. Os dois valores são públicos
 // (a chave anon vai no app de qualquer forma); o que protege os dados é a regra de
 // segurança no banco, não o sigilo dessas duas strings.
+let APP_ELECTRON = null;
+try { APP_ELECTRON = require('electron').app; } catch (e) { }
+// O env só pode sobrescrever em desenvolvimento/teste. No app INSTALADO ele
+// permitia apontar o perfil para um Supabase falso que devolvia plano pro —
+// bastava um atalho com a variável trocada. Em produção vale só a marca
+// empacotada (protegida pela integridade do asar).
+const PERMITE_ENV_SUPABASE = !(APP_ELECTRON && APP_ELECTRON.isPackaged);
 const CONFIG = {
   // Projeto Supabase DESTA marca (marca/marca-<cliente>.json).
-  // O env continua podendo sobrescrever, para testes.
-  url: process.env.VL_SUPABASE_URL || MARCA.supabase.url,
-  anonKey: process.env.VL_SUPABASE_ANON_KEY || MARCA.supabase.anon,
+  url: (PERMITE_ENV_SUPABASE && process.env.VL_SUPABASE_URL) || MARCA.supabase.url,
+  anonKey: (PERMITE_ENV_SUPABASE && process.env.VL_SUPABASE_ANON_KEY) || MARCA.supabase.anon,
 };
 
 const DIR = MARCA.dirDados;

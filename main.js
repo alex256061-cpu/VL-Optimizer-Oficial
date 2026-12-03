@@ -207,6 +207,14 @@ async function syncPlan() {
     if (comprou) planSyncFastUntil = Date.now() + PLAN_SYNC.fastForMs;
 
     planUltimoVisto = agora;
+    // Compra/resgate/expiração detectada: o gate do main não pode continuar com
+    // a ficha velha por até 15 s.
+    _planoCache = { valor: null, quando: 0 };
+    // Se o plano virou pago com o app já aberto, liga o modo automático/limpeza
+    // agendada que estavam persistidos; o boot só roda isso para quem já era pago.
+    if (agora.plan === 'pro') {
+      try { await iniciarAutomacoesComPlano(); } catch (e) { }
+    }
 
     if (win && !win.isDestroyed()) {
       win.webContents.send('entitlement-update', Object.assign({}, agora, { bought: comprou }));
@@ -611,7 +619,7 @@ const CANAIS_LIVRES = new Set([
   'get-user', 'conta-status', 'conta-plano', 'ir-para-login',
   'minimize-window', 'maximize-window', 'close-window',
   'update-status', 'update-install', 'update-check', 'update-open-page',
-  'open-site', 'open-scaling-window',
+  'open-site',
   'gs-minimize', 'gs-maximize', 'gs-close',
   'idioma-get', 'idioma-set',
 ]);
@@ -625,11 +633,31 @@ const CANAIS_LIVRES = new Set([
 // já usam (fps, gargalo, hardware, jogos, inicializacao). Plano com "*" libera tudo.
 const CANAIS_SEMPRE_LIVRES = new Set([
   'get-user', 'check-session', 'logout', 'recuperar-senha', 'conta-status', 'conta-plano',
-  'ir-para-login', 'open-site', 'open-scaling-window', 'gs-minimize', 'gs-maximize', 'gs-close',
+  'ir-para-login', 'open-site', 'gs-minimize', 'gs-maximize', 'gs-close',
   'minimize-window', 'maximize-window', 'close-window',
   'update-status', 'update-install', 'update-check', 'update-open-page',
   'get-hardware', 'get-mem-stats', 'get-recommendations', 'opti-status', 'fivem-gfx-status',
   'idioma-get', 'idioma-set',
+]);
+
+// Canais livres que NÃO têm feature paga própria: são leitura, desfazer, sistema
+// ou diagnóstico. Qualquer canal fora desta lista, fora de CANAIS_LIVRES e fora do
+// CANAL_FEATURE é NEGADO. Antes o default era `ok: true`; foi assim que uma
+// versão antiga deixou passar ações pagas que não estavam no mapa.
+const CANAIS_GRATIS = new Set([
+  'actions-status', 'apps-exists', 'apps-extra', 'apps-leftovers', 'apps-list',
+  'autostart-get', 'autostart-set', 'bn-find-game', 'bn-notify', 'bn-status',
+  'clean-scan', 'clean-status', 'disk-drives', 'disk-open', 'disk-scan',
+  'disk-scan-cancel', 'disk-scan-status', 'elevacao-diagnostico', 'elevate-now',
+  'fivem-gfx-restore', 'fivem-gfx-status',
+  'get-backups', 'get-caps', 'get-hardware', 'get-mem-stats', 'get-processes',
+  'get-recommendations', 'get-stats', 'games-scan', 'games-status',
+  'measure-bottleneck', 'opti-detect',
+  'opti-open-folder', 'opti-status', 'pcinfo-get', 'pcinfo-live',
+  'ram-status', 'restore-all', 'revert-action', 'run-check', 'startup-list',
+  'telemetry-consent', 'telemetry-consent-set', 'tweaks-status',
+  'update-info', 'update-status', 'update-install', 'update-check', 'update-open-page',
+  'claim-key', 'offers', 'plan-event', 'admin-status', 'open-gpu-panel',
 ]);
 
 const CANAL_FEATURE = {
@@ -674,6 +702,23 @@ const CANAL_FEATURE = {
   'opti-browse': 'otimizar',
   'opti-analyze': 'otimizar',
   'fivem-gfx-apply': 'otimizar',
+  // O VL Scaling é vendido no plano completo (é o painel do Lossless Scaling).
+  // Antes esses canais não estavam no mapa e caíam no default liberado.
+  'open-scaling-window': 'scaling',
+  'gdz-scaling-get-res': 'scaling',
+  'gdz-scaling-apply': 'scaling',
+  'gdz-scaling-revert': 'scaling',
+  'gdz-scaling-caps': 'scaling',
+  'gdz-scaling-status': 'scaling',
+  'gdz-scaling-artifacts': 'scaling',
+  'ls-browse-exe': 'scaling',
+  'ls-find-exe': 'scaling',
+  'ls-config': 'scaling',
+  'ls-launch': 'scaling',
+  'ls-status': 'scaling',
+  'ls-stop': 'scaling',
+  // Matar processo é ação da página ao vivo (paga); get-processes é só leitura.
+  'kill-process': 'otimizar',
 };
 
 const MSG_PLANO = 'Isso faz parte do plano pago. Abra "Sobre" e clique em "Ver os planos".';
@@ -681,13 +726,33 @@ const MSG_PLANO = 'Isso faz parte do plano pago. Abra "Sobre" e clique em "Ver o
 // A ficha do plano vem do mesmo lugar que o resto do app: conta.perfil().
 // Guardada por 15 s para não consultar o banco a cada clique.
 let _planoCache = { valor: null, quando: 0 };
+function planoGratis() {
+  return {
+    plan: 'free',
+    features: (conta.FEATURES_GRATIS || ['painel']).slice(),
+    lifetime: false,
+    licenseExpiresAt: null,
+    expirada: false,
+  };
+}
 async function planoAtual() {
   const agora = Date.now();
   if (_planoCache.valor && agora - _planoCache.quando < 15000) return _planoCache.valor;
   let p = null;
-  try { p = await conta.perfil(); } catch (e) { p = null; }
-  // Sem Supabase configurado, não há plano: libera tudo (não travar quem já usa).
-  if (!conta.configurado()) p = { plan: 'pro', features: ['*'], lifetime: true };
+  // Instalação sem a configuração do Supabase NÃO é plano pago. O padrão antigo
+  // liberava tudo quando a config sumia; isso transformava um arquivo apagado/
+  // adulterado em licença vitalícia. Sem servidor, fica no plano grátis.
+  if (!conta.configurado()) {
+    p = planoGratis();
+  } else {
+    // O gate de recurso pago exige resposta do SERVIDOR. Não confiamos em
+    // auth.bin/licença offline para liberar: esse arquivo é DPAPI do mesmo
+    // usuário e pode ser plantado com plan=pro (bypass offline trivial).
+    // Sem rede, o cliente continua usando o que é grátis; ações pagas voltam
+    // quando o servidor responder. Entitlement assinado pode permitir offline
+    // no futuro sem reabrir esse buraco.
+    try { p = await conta.perfil(); } catch (e) { p = null; }
+  }
   _planoCache = { valor: p, quando: agora };
   return p;
 }
@@ -697,6 +762,13 @@ function temFeature(perfil, feat) {
   const lista = Array.isArray(perfil.features) ? perfil.features : [];
   if (lista.includes('*')) return true;
   return lista.includes(feat);
+}
+async function iniciarAutomacoesComPlano() {
+  let p = null;
+  try { p = await planoAtual(); } catch (e) { p = null; }
+  if (!p || !temFeature(p, 'otimizar')) return;
+  feat.autoStart();
+  feat.ramStart();
 }
 
 async function canalPermitido(nome, arg) {
@@ -726,16 +798,20 @@ async function canalPermitido(nome, arg) {
   }
 
   const feat = CANAL_FEATURE[nome];
-  if (!feat) return { ok: true };   // canal não mapeado = liberado (mesma regra do GDZ)
-  return temFeature(p, feat) ? { ok: true } : { ok: false, error: MSG_PLANO, code: 'plan' };
+  if (feat) return temFeature(p, feat) ? { ok: true } : { ok: false, error: MSG_PLANO, code: 'plan' };
+  // Canais sem feature paga (leitura, desfazer, sistema). Fora daqui e fora do
+  // CANAIS_LIVRES, o default é NEGAR — não liberar.
+  if (CANAIS_GRATIS.has(nome)) return { ok: true };
+  return { ok: false, error: MSG_PLANO, code: 'plan' };
 }
 
 // Cache curto: não consulta o banco a cada clique, mas percebe o logout em até 15 segundos.
 let _sessaoCache = { valor: null, quando: 0 };
 
 async function sessaoAtiva() {
-  // Sem as chaves do Supabase, o app não tem login e tudo é liberado (não travar quem já usa).
-  if (!conta.configurado()) return true;
+  // Sem as chaves do Supabase não existe sessão para validar. Falhar fechado
+  // impede que apagar/adulterar a config vire um "modo ilimitado".
+  if (!conta.configurado()) return false;
   const agora = Date.now();
   if (_sessaoCache.valor !== null && agora - _sessaoCache.quando < 15000) return _sessaoCache.valor;
   let ok = false;
@@ -755,13 +831,19 @@ function esquecerSessao() {
   try { _planoCache = { valor: null, quando: 0 }; } catch (e) { }
 }
 
-const H = (name, fn) => ipcMain.handle(name, async (e, arg) => {
-  if (!CANAIS_LIVRES.has(name) && !(await sessaoAtiva())) {
-    return { success: false, error: 'Faça login para usar esta função.', code: 'no_session' };
+// Um canal só é utilizável se (1) não for livre E houver sessão válida ou
+// (2) for livre. Depois entra o gate de plano. Esta função é usada pelo H()
+// E pelo ipcMain.on('open-scaling-window'); antes o segundo só chamava
+// canalPermitido e deixava passar sessão inválida/outro PC.
+async function podeUsarCanal(nome, arg) {
+  if (!CANAIS_LIVRES.has(nome) && !(await sessaoAtiva())) {
+    return { ok: false, error: 'Faça login para usar esta função.', code: 'no_session' };
   }
-  // Segunda trava: o PLANO. Antes só o renderer escondia as páginas; quem chamasse o
-  // IPC direto usava tudo. Agora o backend recusa igual ao channelAllowed do GDZ.
-  const permitido = await canalPermitido(name, arg);
+  return canalPermitido(nome, arg);
+}
+
+const H = (name, fn) => ipcMain.handle(name, async (e, arg) => {
+  const permitido = await podeUsarCanal(name, arg);
   if (!permitido.ok) {
     return { success: false, error: permitido.error, code: permitido.code || 'plan' };
   }
@@ -775,7 +857,17 @@ H('idioma-set', (a) => {
 });
 H('get-user', () => conta.usuario());
 H('check-session', () => conta.sessao());
-H('login', async (a) => { const r = await conta.entrar(a && a.email, a && a.password); esquecerSessao(); if (r && r.success) setTimeout(() => conta.enviarHardware().catch(() => {}), 2500); return r; });
+H('login', async (a) => {
+  const r = await conta.entrar(a && a.email, a && a.password);
+  esquecerSessao();
+  if (r && r.success) {
+    setTimeout(() => conta.enviarHardware().catch(() => {}), 2500);
+    // Quem estava no login e entra agora como pago precisa do auto-mode/limpeza
+    // agendada sem reiniciar o app.
+    setTimeout(() => { iniciarAutomacoesComPlano().catch(() => {}); }, 3500);
+  }
+  return r;
+});
 // Registro com as mesmas guardas do GDZ: e-mail e senha obrigatórios, os termos
 // precisam ter sido aceitos (o campo 	erms tem de ser exatamente true) e o nome
 // é cortado em 40 caracteres. Antes o handler passava direto e quem chamasse o
@@ -945,19 +1037,27 @@ H('claim-key', (a) => {
   // Aqui normalizo o retorno: sem o segundo conserto, a tela diria
   // "Não foi possível resgatar" MESMO quando a chave fosse aceita.
   const codigo = (a && (a.key || a.codigo)) || '';
-  return Promise.resolve(ex.claimKey(codigo)).then((r) => {
+  return Promise.resolve(ex.claimKey(codigo)).then(async (r) => {
     if (!r) return { success: false, error: 'Não foi possível resgatar a chave.' };
     const ok = (r.success !== undefined) ? !!r.success : !!r.ok;
-    if (ok) return { success: true, user: r.user || r.perfil || null };
+    if (ok) {
+      // O resgate muda o perfil no servidor; a tela precisa da ficha NOVA, não
+      // do retorno antigo (que vinha sem user e fazia o plano.js quebrar).
+      _planoCache = { valor: null, quando: 0 };
+      _sessaoCache = { valor: null, quando: 0 };
+      let u = null;
+      try { u = await conta.usuario(); } catch (e) { u = null; }
+      return { success: true, user: u || r.user || r.perfil || null };
+    }
     return { success: false, error: r.error || r.erro || 'Não foi possível resgatar a chave.' };
   }).catch((e) => ({ success: false, error: (e && e.message) || 'Não foi possível resgatar a chave.' }));
 });
 H('telemetry-consent', () => ex.telemetryConsent());
-H('telemetry-consent-set', (e, a) => ex.telemetryConsentSet(a));
+H('telemetry-consent-set', (a) => ex.telemetryConsentSet(a));
 H('offers', () => ex.offers());
 // Renderer (src/plano.js track()) manda { type, trigger }, no mesmo formato do
 // funil do GDZ (upsell_view, upsell_click, offer_view, referral_copy).
-H('plan-event', (e, a) => {
+H('plan-event', (a) => {
   const r = a && typeof a === 'object' ? a : {};
   telemetria.planEvent(r.type || r.name || 'evento', r.trigger !== undefined ? String(r.trigger) : null);
   return { success: true };
@@ -1245,7 +1345,7 @@ H('elevate-now', async () => {
     return { success: false, error: e.message };
   }
 });
-H('pcinfo-get', (e, opts) => ex.pcinfoGet(opts));
+H('pcinfo-get', (opts) => ex.pcinfoGet(opts));
 H('pcinfo-live', () => ex.pcinfoLive());
 
 H('opti-status', () => ex.optiStatus());
@@ -1283,8 +1383,23 @@ ipcMain.on('close-window', () => {
   if (win && !win.isDestroyed()) win.close();
   else { app.isQuitting = true; app.quit(); }
 });
-ipcMain.on('logout', () => win && win.close());
-ipcMain.on('open-scaling-window', () => createScaling());
+ipcMain.on('logout', async () => {
+  // O botão "Sair" usa send(); antes ele só fechava a janela e o auth.bin
+  // continuava no disco, então o próximo start reabria logado. Revoga/apaga
+  // a sessão primeiro, igual ao handler H('logout').
+  try { await conta.sair(); } catch (e) { }
+  try { esquecerSessao(); } catch (e) { }
+  try { if (win && !win.isDestroyed()) win.close(); } catch (e) { }
+});
+ipcMain.on('open-scaling-window', async () => {
+  // `send` não passa pelo H(): sem esta checagem, qualquer renderer livre abria
+  // a janela de scaling paga por IPC direto, mesmo com o menu trancado.
+  try {
+    const p = await podeUsarCanal('open-scaling-window');
+    if (!p || !p.ok) return;
+  } catch (e) { return; }
+  createScaling();
+});
 
 function createScaling() {
   if (scalingWin) { scalingWin.focus(); return; }
@@ -1521,8 +1636,17 @@ app.whenReady().then(async () => {
       n.show();
     } catch (e) {}
   });
-  feat.autoStart();
-  feat.ramStart();
+  feat.setAutoGuard(async () => {
+    const p = await planoAtual();
+    return !!(p && temFeature(p, 'otimizar'));
+  });
+  feat.setRamGuard(async () => {
+    const p = await planoAtual();
+    return !!(p && temFeature(p, 'otimizar'));
+  });
+  // Modo automático e limpeza agendada são recursos pagos. Não inicia o laço
+  // para conta grátis; e o guard nos ticks para se o plano vencer/for removido.
+  await iniciarAutomacoesComPlano();
   // Auto-update pelo GitHub Releases: consulta em segundo plano, baixa sozinho e deixa a
   // instalação para o usuário. Falha aqui nunca impede o app de abrir.
   //

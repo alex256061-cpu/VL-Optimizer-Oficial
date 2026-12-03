@@ -58,6 +58,16 @@ const AUTO_APPS_CLOSE = ['OneDrive', 'Dropbox', 'GoogleDriveFS'];
 const PLAN_HIGH = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c';
 const GUID_RE = /^\{?[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}\}?$/i;
 const EXE_RE = /^[A-Za-z]:\\[^"<>|?*\r\n]+\.exe$/i;
+const CLOSE_BASENAMES = new Set(AUTO_APPS_CLOSE.map((x) => x.toLowerCase()));
+// O JSON auto-state.json é gravado pelo app, mas fica no AppData do usuário e
+// pode ser editado. Só aceitamos caminhos .exe cujo nome seja de um dos apps que
+// o modo automático realmente fecha; antes um caminho inventado era executado
+// de novo pelo desfazer (com o app elevado).
+const killedSeguro = (p) => {
+  if (typeof p !== 'string' || !EXE_RE.test(p)) return false;
+  const base = path.basename(p).replace(/\.exe$/i, '').toLowerCase();
+  return CLOSE_BASENAMES.has(base);
+};
 const psQuote = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 
 // Nomes de processo por jogo, como o `proc` do GDZ. Cada entrada é o nome EXATO
@@ -90,6 +100,16 @@ const procMatchers = (pat) => new RegExp('^' + pat.toLowerCase().replace(/[.+${}
 
 const auto = { on: false, state: null, timer: null, lastAt: 0 };
 let autoBusy = false;
+let autoGuard = null;
+let ramGuard = null;
+// O main define estes ganchos: o modo automático e a limpeza agendada são
+// recursos pagos. Sem o guard (testes/uso isolado) continuam como antes.
+F.setAutoGuard = (fn) => { autoGuard = typeof fn === 'function' ? fn : null; };
+F.setRamGuard = (fn) => { ramGuard = typeof fn === 'function' ? fn : null; };
+async function permitido(guard) {
+  if (!guard) return true;
+  try { return !!(await guard()); } catch (e) { return false; }
+}
 
 // Mesmo `cleanAutoState` do GDZ (linha 2771): só deixa passar o que dá para
 // desfazer com segurança — um jogo conhecido, um GUID de plano válido e caminhos
@@ -99,7 +119,7 @@ function cleanAutoState(s) {
   const game = typeof s.game === 'string' && s.game ? s.game : null;
   const scheme = typeof s.scheme === 'string' && GUID_RE.test(s.scheme) ? s.scheme : '';
   const killed = (Array.isArray(s.killed) ? s.killed : [])
-    .filter((p) => typeof p === 'string' && EXE_RE.test(p))
+    .filter(killedSeguro)
     .slice(0, 10);
   return { game, scheme, killed };
 }
@@ -193,6 +213,14 @@ function autoStopScript(state) {
     ${schemePart}
     foreach ($p in @(${killedList})) {
       if (-not $p -or -not (Test-Path -LiteralPath $p)) { continue }
+      // O caminho vem de auto-state.json (editável). Só reabre executável com
+      // assinatura válida E produto de um dos apps que o modo fecha; assim um
+      // OneDrive.exe falso em pasta de usuário não vira execução elevada.
+      $item = Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
+      $sig = Get-AuthenticodeSignature -LiteralPath $p -ErrorAction SilentlyContinue
+      if (-not $item -or -not $sig -or $sig.Status -ne 'Valid') { continue }
+      $prod = [string]$item.VersionInfo.ProductName
+      if ($prod -notmatch 'OneDrive|Dropbox|Google Drive') { continue }
       if ($p -match 'OneDrive\\.exe$') { Start-Process -FilePath $p -ArgumentList '/background' -ErrorAction SilentlyContinue } else { Start-Process -FilePath $p -ErrorAction SilentlyContinue }
     }
     Write-Output 'ok'`;
@@ -203,6 +231,12 @@ function autoStopScript(state) {
 // rodem ao mesmo tempo (o setInterval de 5 s não espera o anterior terminar).
 F.autoTick = async () => {
   if (autoBusy) return;
+  // Plano removido/vencido: para o laço em até um tick. Não roda o desfazer
+  // automaticamente aqui porque o estado pode ter sido adulterado no disco.
+  if (!(await permitido(autoGuard))) {
+    if (auto.timer) { clearInterval(auto.timer); auto.timer = null; }
+    return;
+  }
   if (!auto.on && !auto.state) return;
   autoBusy = true;
   try {
@@ -288,6 +322,13 @@ function scheduleRam() {
   const ms = ram.minutes * 60000;
   ram.nextAt = Date.now() + ms;
   ram.interval = setInterval(async () => {
+    if (!(await permitido(ramGuard))) {
+      if (ram.interval) clearInterval(ram.interval);
+      ram.interval = null;
+      ram.on = false;
+      ram.nextAt = null;
+      return;
+    }
     const r = await F.ramClean({ auto: true });
     if (r.success) ram.nextAt = Date.now() + ms;
   }, ms);
