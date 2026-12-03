@@ -22,6 +22,16 @@ const ANON_FALLBACK = 'sb_publishable_7yffHvepz_e7LCm3BvL55w_euYmiX6o';
 const DIAS_OFFLINE = 7;
 const DIA_MS = 24 * 60 * 60 * 1000;
 const FREE_FEATURES = ['painel', 'jogos', 'fps', 'gargalo', 'hardware', 'inicializacao', 'sobre', 'quick-opt'];
+// Limite simples por isolate. O cliente chama 1x a cada 5 min (e o cache
+// segura), então 60/min por IP não atrapalha ninguém; reduz abuso de subrequests.
+const JANELA = new Map();
+function limitado(ip) {
+  const agora = Date.now();
+  const arr = (JANELA.get(ip) || []).filter((t) => agora - t < 60000);
+  arr.push(agora);
+  JANELA.set(ip, arr);
+  return arr.length > 60;
+}
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -68,6 +78,8 @@ export async function onRequest(context) {
   const { request, env } = context;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   if (request.method !== 'GET' && request.method !== 'POST') return json({ ok: false, erro: 'Use POST.' }, 405);
+  const ip = String(request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '?').split(',')[0].trim();
+  if (limitado(ip)) return json({ ok: false, erro: 'Muitas tentativas. Espere um pouco.' }, 429);
 
   const auth = String(request.headers.get('Authorization') || '');
   if (!/^Bearer\s+\S+$/i.test(auth)) return json({ ok: false, erro: 'Faça login.' }, 401);
