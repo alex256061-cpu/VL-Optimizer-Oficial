@@ -19,38 +19,34 @@
 --    (resgatar_chave, admin_*, registrar_venda) rodam como owner e continuam.
 revoke insert, update, delete on table public.profiles from anon, authenticated;
 
--- 2) Trigger de proteção das colunas de licença.
-create or replace function public.proteger_entitlement()
+-- 2) Trigger de proteção de `is_admin` (defesa extra).
+--    O UPDATE de licença direto já está bloqueado pelo REVOKE acima. Não
+--    colocamos plan/features no trigger porque resgatar_chave/admin_* são
+--    SECURITY DEFINER e um trigger que dependesse de role/contexto poderia
+--    bloquear a redenção legítima de chave. `is_admin` não é alterado por
+--    resgate; só admin/service_role mexem nele.
+create or replace function public.proteger_admin()
 returns trigger
 language plpgsql
 security definer
 set search_path = public
 as $$
 begin
-  -- auth.uid() é null em service_role (Functions/painel) e não há usuário a validar.
-  -- current_user é o dono da função em resgatar_chave/admin_* (SECURITY DEFINER);
-  -- esse caminho é legítimo e NÃO deve ser bloqueado. Só bloqueia escrita direta
-  -- vinda do PostgREST como authenticated/anon.
   if auth.uid() is not null
      and current_user in ('authenticated', 'anon')
-     and not public.sou_admin() then
-    if (new.plan               is distinct from old.plan)
-       or (new.features        is distinct from old.features)
-       or (new.lifetime        is distinct from old.lifetime)
-       or (new.license_expires_at is distinct from old.license_expires_at)
-       or (new.is_admin        is distinct from old.is_admin)
-       or (new.max_devices     is distinct from old.max_devices) then
-      raise exception 'permissao negada para alterar licenca';
-    end if;
+     and not public.sou_admin()
+     and new.is_admin is distinct from old.is_admin then
+    raise exception 'permissao negada para alterar admin';
   end if;
   return new;
 end;
 $$;
 
 drop trigger if exists profiles_protege_entitlement on public.profiles;
-create trigger profiles_protege_entitlement
+drop trigger if exists profiles_protege_admin on public.profiles;
+create trigger profiles_protege_admin
 before update on public.profiles
-for each row execute function public.proteger_entitlement();
+for each row execute function public.proteger_admin();
 
 -- 3) Garante a RLS ligada (não desliga policies existentes).
 alter table public.profiles enable row level security;

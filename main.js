@@ -187,6 +187,9 @@ async function syncPlan() {
   try {
     const agora = await conta.usuario();
     if (!agora || !agora.id) return;
+    // Blip de rede/offline não é mudança de plano. Não invalida o cache
+    // assinado nem anuncia compra/expiração em cima de um retrato offline.
+    if (agora.offline) return;
 
     // Primeira leitura depois de abrir: só registra.
     // Sem um "antes" não dá para afirmar que houve compra — e afirmar seria mentir.

@@ -995,7 +995,11 @@ async function perfil(s) {
     method: 'GET',
     token: sess.access_token,
   });
-  const p = Array.isArray(r.dados) && r.dados[0] ? r.dados[0] : {};
+  // Falha de rede/5xx/401 NÃO é "perfil free". Se devolver {}, o syncPlan vê
+  // pro->free num blip e apaga o cache assinado, derrubando o pago offline.
+  if (!r || !r.ok) return null;
+  if (!Array.isArray(r.dados) || !r.dados[0]) return null;
+  const p = r.dados[0];
 
   // Mesmo modelo da referencia: plan 'free' ou 'pro' e uma lista de features (por pagina).
   // ['*'] libera tudo. Licenca vencida volta para gratuito.

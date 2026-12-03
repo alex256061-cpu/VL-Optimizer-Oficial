@@ -10,6 +10,13 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.109': {
+    corrigido: [
+      'Blip de rede nao apaga mais o cache da licenca paga: o syncPlan so invalida depois de uma resposta confirmada do servidor.',
+      'Perfil que falha por rede/5xx nao e mais tratado como plano gratuito (evitava derrubar o pro offline).',
+    ],
+  },
+
   '1.4.108': {
     novo: [
       'Licenca paga agora vem ASSINADA (Ed25519) por uma Function do site; o app confere a assinatura com a chave publica embutida.',
