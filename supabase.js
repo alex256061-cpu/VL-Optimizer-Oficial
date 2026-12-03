@@ -870,7 +870,10 @@ async function verificarPc(s) {
     if (r.status === 0 || r.offline) {
       const local = licencaOffline(sess.licenca);
       return local.ok
-        ? Object.assign({}, local.user, { offline: true, offlineUntil: local.offlineUntil, motivoOffline: null })
+        // success:true é o que o ramo offline de sessao() procura. Sem ele,
+        // com o access token ainda válido e a rede caída, a tela ia para o
+        // login mesmo com licença offline assinada válida.
+        ? Object.assign({ success: true }, local.user, { offline: true, offlineUntil: local.offlineUntil, motivoOffline: null })
         : Object.assign({ success: false, reason: 'offline', offline: true, motivoOffline: local.motivo },
                         local.user || {});
     }
@@ -1077,6 +1080,23 @@ async function sessao() {
         pcBound: !!v.pcBound,
         offline: true,
         offlineUntil: v.offlineUntil,
+      }),
+    };
+  }
+
+  // O perfil HTTP falhou (5xx/429 transitório), mas a RPC verificar_pc respondeu
+  // que a licença/PC desta sessão está ok. Não derruba a tela por causa da
+  // tabela profiles; usa o retrato confiável da RPC.
+  if (!p && v && v.success === true) {
+    return {
+      valid: true,
+      user: Object.assign({}, v, {
+        email: (s.user && s.user.email) || null,
+        name: null,
+        pcAprovado: true,
+        reason: v.reason || null,
+        pcBound: !!v.pcBound,
+        offline: false,
       }),
     };
   }

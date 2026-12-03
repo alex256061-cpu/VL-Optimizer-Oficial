@@ -25,10 +25,13 @@ revoke insert, update, delete on table public.profiles from anon, authenticated;
 --    SECURITY DEFINER e um trigger que dependesse de role/contexto poderia
 --    bloquear a redenção legítima de chave. `is_admin` não é alterado por
 --    resgate; só admin/service_role mexem nele.
+-- SECURITY INVOKER de propósito: current_user precisa ser o role da requisição
+-- direta (authenticated/anon). Se fosse SECURITY DEFINER, current_user seria o
+-- dono e a condição nunca pegaria UPDATE direto.
 create or replace function public.proteger_admin()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = public
 as $$
 begin
