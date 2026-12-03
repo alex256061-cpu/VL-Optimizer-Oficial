@@ -207,9 +207,10 @@ async function syncPlan() {
     if (comprou) planSyncFastUntil = Date.now() + PLAN_SYNC.fastForMs;
 
     planUltimoVisto = agora;
-    // Compra/resgate/expiração detectada: o gate do main não pode continuar com
-    // a ficha velha por até 15 s.
+    // Compra/resgate/expiração detectada: o gate do main e o cache assinado não
+    // podem continuar com a ficha velha.
     _planoCache = { valor: null, quando: 0 };
+    try { conta.invalidarLicencaAssinada(); } catch (e) { }
     // Se o plano virou pago com o app já aberto, liga o modo automático/limpeza
     // agendada que estavam persistidos; o boot só roda isso para quem já era pago.
     if (agora.plan === 'pro') {
@@ -745,13 +746,17 @@ async function planoAtual() {
   if (!conta.configurado()) {
     p = planoGratis();
   } else {
-    // O gate de recurso pago exige resposta do SERVIDOR. Não confiamos em
-    // auth.bin/licença offline para liberar: esse arquivo é DPAPI do mesmo
-    // usuário e pode ser plantado com plan=pro (bypass offline trivial).
-    // Sem rede, o cliente continua usando o que é grátis; ações pagas voltam
-    // quando o servidor responder. Entitlement assinado pode permitir offline
-    // no futuro sem reabrir esse buraco.
-    try { p = await conta.perfil(); } catch (e) { p = null; }
+    // A única fonte de recurso pago é a licença ASSINADA Ed25519 pela Function
+    // /api/entitlement. Perfil HTTP, auth.bin ou sessao.json não liberam plano.
+    try { p = await conta.licencaAssinada(); } catch (e) { p = null; }
+    // Sem assinatura/cache (ex.: endpoint antigo), a conta válida continua no
+    // grátis; nunca cai para pro só porque o servidor não respondeu.
+    if (!p) {
+      try {
+        const s = await conta.sessao();
+        if (s && s.valid) p = planoGratis();
+      } catch (e) { p = null; }
+    }
   }
   _planoCache = { valor: p, quando: agora };
   return p;
@@ -964,12 +969,16 @@ H('conta-plano', async () => {
         nome: s.user.name,
       };
     }
+    // A tela também deve refletir a licença ASSINADA usada pelo gate. Se o
+    // endpoint/cache não confirmar pro, mostra grátis em vez de dizer pro.
+    let p = null;
+    try { p = await planoAtual(); } catch (e) { p = null; }
     return {
-      plan: s.user.plan,
-      features: s.user.features,
-      lifetime: s.user.lifetime,
-      licenseExpiresAt: s.user.licenseExpiresAt,
-      expirada: s.user.expirada,
+      plan: p ? p.plan : 'free',
+      features: p ? p.features : (conta.FEATURES_GRATIS || ['painel']).slice(),
+      lifetime: !!(p && p.lifetime),
+      licenseExpiresAt: p ? p.licenseExpiresAt : null,
+      expirada: !!(s.user.expirada || (p && p.expirada)),
       nome: s.user.name,
       email: s.user.email,
     };
@@ -1045,6 +1054,7 @@ H('claim-key', (a) => {
       // do retorno antigo (que vinha sem user e fazia o plano.js quebrar).
       _planoCache = { valor: null, quando: 0 };
       _sessaoCache = { valor: null, quando: 0 };
+      try { conta.invalidarLicencaAssinada(); } catch (e) { }
       let u = null;
       try { u = await conta.usuario(); } catch (e) { u = null; }
       return { success: true, user: u || r.user || r.perfil || null };

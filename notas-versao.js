@@ -10,6 +10,16 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.108': {
+    novo: [
+      'Licenca paga agora vem ASSINADA (Ed25519) por uma Function do site; o app confere a assinatura com a chave publica embutida.',
+      'Cliente pago pode usar a licenca assinada em cache por ate 7 dias sem internet, sem confiar no auth.bin/sessao.json local.',
+    ],
+    corrigido: [
+      'Perfil falso, Supabase falso ou auth.bin com plan=pro nao liberam mais recursos pagos.',
+    ],
+  },
+
   '1.4.107': {
     novo: [
       'Seguranca: bloqueio das acoes pagas diretamente no processo principal (main), inclusive scaling e canais que nao estavam no mapa.',

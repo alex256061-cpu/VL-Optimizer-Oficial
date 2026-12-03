@@ -10,6 +10,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const hwid = require('./hwid');
 const extra = require('./engine-extras');
 const MARCA = require('./marca');
@@ -36,6 +37,10 @@ const DIR = MARCA.dirDados;
 // variável (main.js chama core.setDataDir(dataDir())); o login ficava preso em APPDATA e
 // não dava para testar a sessão sem escrever na pasta real de %APPDATA%.
 const DIR_SESSAO = process.env.LOPT_DATA_DIR ? path.resolve(process.env.LOPT_DATA_DIR) : DIR;
+// Licença ASSINADA (Ed25519) do servidor. Não é o auth.bin: fica em texto,
+// mas só vale se a assinatura Ed25519 conferir com a pública da marca e o
+// HWID/validade baterem. Existe cache para cliente pago funcionar offline.
+const LICENCA_ASSINADA = path.join(DIR_SESSAO, 'licenca-assinada.json');
 const SESSAO = path.join(DIR_SESSAO, 'sessao.json');
 
 // ── o que o plano GRÁTIS libera (copiado do GDZ) ───────────────────────────
@@ -716,6 +721,120 @@ async function sessaoValida() {
   return { __offline: true, sessao: depois };
 }
 
+// ── licença assinada (Ed25519) ───────────────────────────────────────────
+// O servidor (Function /api/entitlement) decide plano/features e assina. O app
+// só libera recurso pago se a assinatura conferir com a chave pública embutida
+// na marca e se o payload for deste PC/estiver dentro do offlineUntil. Assim um
+// `profiles` falso, um Supabase falso ou um auth.bin editado não viram pro.
+function b64urlBytes(s) {
+  const t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = t.length % 4 ? '='.repeat(4 - (t.length % 4)) : '';
+  return Buffer.from(t + pad, 'base64');
+}
+function chaveEntitlementPublica() {
+  const b = String(MARCA.chaveEntitlementPublica || '').trim();
+  if (!b) return null;
+  try { return crypto.createPublicKey({ key: Buffer.from(b, 'base64'), format: 'der', type: 'spki' }); }
+  catch (e) { return null; }
+}
+function lerLicencaAssinadaCache() {
+  try { return JSON.parse(fs.readFileSync(LICENCA_ASSINADA, 'utf8')); } catch (e) { return null; }
+}
+function gravarLicencaAssinadaCache(payload, assinatura) {
+  try {
+    fs.mkdirSync(DIR_SESSAO, { recursive: true });
+    const tmp = LICENCA_ASSINADA + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ payload, assinatura, fetchedAt: Date.now() }), 'utf8');
+    fs.renameSync(tmp, LICENCA_ASSINADA);
+  } catch (e) { }
+}
+function invalidarLicencaAssinada() {
+  // Compra/resgate/expiração: o cache free/pro antigo não pode sobreviver 5 min.
+  try { fs.rmSync(LICENCA_ASSINADA, { force: true }); } catch (e) { }
+}
+function verificarLicencaAssinada(entrada) {
+  if (!entrada || typeof entrada.payload !== 'string' || typeof entrada.assinatura !== 'string') return null;
+  const pub = chaveEntitlementPublica();
+  if (!pub) return null;
+  try {
+    const bruto = b64urlBytes(entrada.payload);
+    const ok = crypto.verify(null, bruto, pub, b64urlBytes(entrada.assinatura));
+    if (!ok) return null;
+    const c = JSON.parse(bruto.toString('utf8'));
+    if (!c || c.v !== 1 || typeof c.uid !== 'string' || !c.uid || typeof c.hwid !== 'string' || !c.hwid) return null;
+    return c;
+  } catch (e) { return null; }
+}
+function normalizarLicencaAssinada(c, h) {
+  if (!c || c.hwid !== h.id) return null;
+  const off = Number(c.offlineUntil) || 0;
+  const vencida = !!(c.licenseExpiresAt && Date.parse(c.licenseExpiresAt) <= Date.now());
+  const pro = c.plan === 'pro' && !vencida && off > Date.now();
+  return {
+    plan: pro ? 'pro' : 'free',
+    features: completarFeatures(pro ? 'pro' : 'free', pro ? c.features : null),
+    lifetime: !!(pro && c.lifetime),
+    licenseExpiresAt: pro ? (c.licenseExpiresAt || null) : null,
+    offlineUntil: pro ? off : 0,
+    pcBound: !!c.pcBound,
+    expirada: vencida,
+    assinada: true,
+  };
+}
+async function licencaAssinada() {
+  if (!chaveEntitlementPublica()) return null;
+  const h = hwid.ler();
+  if (!hwid.valido(h)) return null;
+  const cache = lerLicencaAssinadaCache();
+  const cacheClaims = verificarLicencaAssinada(cache);
+  const cacheNorm = cacheClaims ? normalizarLicencaAssinada(cacheClaims, h) : null;
+  // O cache é do PC, mas também precisa ser da CONTA logada agora. Sem isso,
+  // um cache pago de outro usuário no mesmo Windows liberaria a conta grátis.
+  const sessaoDisco = lerSessao();
+  const uidAtual = sessaoDisco && sessaoDisco.user && sessaoDisco.user.id;
+  // Anti-rollback também no atalho do cache: relógio atrasado não estica o
+  // offlineUntil do cache assinado.
+  if (sessaoDisco) {
+    const carimbo = carimbar(sessaoDisco, false);
+    if (carimbo.atrasado) return null;
+  }
+  const cacheDaConta = !!(cacheClaims && uidAtual && cacheClaims.uid === uidAtual);
+  // Cache recente evita uma chamada de rede por clique; cache antigo ainda vale
+  // até o offlineUntil assinado se o servidor não responder.
+  if (cacheDaConta && cacheNorm && cache && Date.now() - Number(cache.fetchedAt || 0) < 5 * 60 * 1000) {
+    return cacheNorm;
+  }
+
+  let s = null;
+  try { s = await sessaoValida(); } catch (e) { s = null; }
+  if (!s || s.__offline || !s.access_token) {
+    // Relógio atrasado não usa cache offline; fail-closed.
+    if (s && s.motivo === 'relogio_atrasado') return null;
+    return cacheDaConta ? cacheNorm : null;
+  }
+
+  let resposta = null;
+  try {
+    const site = String(MARCA.site || 'https://vl-optimizer.pages.dev').replace(/\/+$/, '');
+    const r = await fetch(site + '/api/entitlement', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hwid: h.id, board: h.board || null, device: h.deviceName || null }),
+      signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined,
+    });
+    if (r.ok) resposta = await r.json();
+  } catch (e) { resposta = null; }
+  if (!resposta || !resposta.ok || !resposta.payload || !resposta.assinatura) return cacheDaConta ? cacheNorm : null;
+
+  const claims = verificarLicencaAssinada(resposta);
+  if (!claims) return cacheDaConta ? cacheNorm : null;
+  if (s.user && claims.uid !== s.user.id) return null;
+  const norm = normalizarLicencaAssinada(claims, h);
+  if (!norm) return cacheDaConta ? cacheNorm : null;
+  gravarLicencaAssinadaCache(resposta.payload, resposta.assinatura);
+  return norm;
+}
+
 // ── verificação do PC (mesma regra da referência) ──────────────────────
 //
 // Depois de autenticar, o app manda o HWID. O servidor decide:
@@ -1107,6 +1226,7 @@ async function sair() {
   }
 
   gravarSessao(null);
+  try { fs.rmSync(LICENCA_ASSINADA, { force: true }); } catch (e) { }
 
   // Aviso só quando realmente não deu: sem conexão ou servidor fora. Se o token
   // já não valia, o objetivo foi cumprido e não há o que avisar.
@@ -1187,7 +1307,7 @@ async function telemetriaPedir(metodo, rota, corpo) {
 
 module.exports = {
   configurado, entrar, registrar, sessao, sair, recuperar, perfil, usuario,
-  verificarPc, enviarHardware, resgatarChave, CONFIG,
+  verificarPc, enviarHardware, resgatarChave, licencaAssinada, invalidarLicencaAssinada, CONFIG,
   // proteções: expostas para teste e para a tela mostrar a data do modo offline
   CLOCK_ROLLBACK_TOLERANCE_MS, DIAS_OFFLINE, offlineUntilDe, licencaOffline, copiaLicenca,
   // plano grátis: a lista do GDZ e a função que completa o que o servidor mandar
