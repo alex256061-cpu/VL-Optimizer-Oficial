@@ -56,6 +56,13 @@ export async function onRequestPost({ request, env }) {
   const plano = PLANOS[chavePlano];
   if (!plano) return responder(env, { erro: 'Plano desconhecido.' }, 400);
 
+  // Código do revendedor vindo do link /r/<codigo> (checkout.js). O banco
+  // confere se existe/está ativo e calcula a comissão na confirmação da venda.
+  const ref = String(corpo.ref || '').trim().toLowerCase();
+  if (ref && !/^[a-z0-9_-]{3,30}$/.test(ref)) {
+    return responder(env, { erro: 'Código de indicação inválido.' }, 400);
+  }
+
   if (!env.MP_ACCESS_TOKEN) {
     return responder(env, { erro: 'Pagamento ainda não configurado. Fale no Discord.' }, 503);
   }
@@ -93,7 +100,7 @@ export async function onRequestPost({ request, env }) {
     payer: { email },
     external_reference: email,
     notification_url: site + '/api/webhook',
-    metadata: { plano: chavePlano, email, dias: plano.dias },
+    metadata: { plano: chavePlano, email, dias: plano.dias, ...(ref ? { ref } : {}) },
   };
 
   try {

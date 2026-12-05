@@ -67,16 +67,28 @@ export async function processarAprovado({ base, svc, env }, dados) {
   const dias = diasDoPlano(dados.plano, dados.dias);
   const valor = Number(dados.valor || 0);
   const metodo = String(dados.metodo || 'pix');
+  const ref = String(dados.ref || '').trim().toLowerCase();
   const cab = cabecalhosServico(svc);
 
   // 1) grava a venda (idempotente no pagamento_id) e corrige o e-mail se já existia
   if (pagamentoId) {
     try {
-      await fetch(base + '/rest/v1/rpc/registrar_venda', {
+      const corpoVenda = { p_pagamento: pagamentoId, p_email: email, p_plano: plano, p_valor: valor, p_dias: dias, p_metodo: metodo };
+      const refValida = /^[a-z0-9_-]{3,30}$/.test(ref);
+      let rv = await fetch(base + '/rest/v1/rpc/registrar_venda', {
         method: 'POST',
         headers: cab,
-        body: JSON.stringify({ p_pagamento: pagamentoId, p_email: email, p_plano: plano, p_valor: valor, p_dias: dias, p_metodo: metodo }),
+        body: JSON.stringify(refValida ? Object.assign({}, corpoVenda, { p_ref: ref }) : corpoVenda),
       });
+      // Compatibilidade durante o deploy: banco ainda sem a migração de
+      // revendedores (função antiga de 6 parâmetros). A venda não pode falhar.
+      if (!rv.ok && refValida) {
+        await fetch(base + '/rest/v1/rpc/registrar_venda', {
+          method: 'POST',
+          headers: cab,
+          body: JSON.stringify(corpoVenda),
+        });
+      }
       await fetch(base + '/rest/v1/vendas?pagamento_id=eq.' + encodeURIComponent(pagamentoId), {
         method: 'PATCH',
         headers: cab,

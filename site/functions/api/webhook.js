@@ -68,6 +68,7 @@ export async function onRequestPost({ request, env }) {
     dias: meta.dias,
     valor: pagamento.transaction_amount,
     metodo: pagamento.payment_method_id || 'pix',
+    ref: meta.ref || null,
   });
 
   if (!r.ok) return responder({ ok: false, erro: r.erro || 'Falha ao liberar.', pagamento: idPagamento }, 502);

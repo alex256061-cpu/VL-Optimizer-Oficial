@@ -648,3 +648,20 @@ body.adm-com-drawer{overflow:hidden}
 .adm-chave-dados{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .adm-chave-dados span{font-size:11px;border:1px solid var(--adm-line);border-radius:7px;padding:3px 8px;color:var(--adm-dim)}
 .adm-chave-acoes{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── Revendedores ──────────────────────────────────────────────────────── */
+.rev-form{margin-top:18px}
+.rev-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:13px}
+.rev-campos label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--adm-dim)}
+.rev-campos input[type=text],.rev-campos input[type=email],.rev-campos input[type=number],.rev-campos input:not([type]){background:rgba(255,255,255,.04);border:1px solid var(--adm-line);border-radius:9px;color:var(--adm-txt);padding:10px 12px;font:inherit;font-size:13px;text-transform:none;letter-spacing:0}
+.rev-campos input:focus{outline:none;border-color:rgba(255,31,46,.55)}
+.rev-campos small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--adm-dim);font-size:11px;line-height:1.4}
+.rev-campos .rev-check{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--adm-txt);grid-column:1/-1}
+.rev-campos .rev-check input{width:16px;height:16px;accent-color:#ff1f2e}
+.rev-form-acoes{display:flex;gap:8px;align-items:center;margin-top:16px}
+.rev-link{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#ffb3b8;white-space:nowrap}
+.rev-link button{border:1px solid var(--adm-line);background:rgba(255,255,255,.04);color:var(--adm-dim);border-radius:6px;padding:4px 7px;font:inherit;font-size:10px;cursor:pointer}
+.rev-link button:hover{color:var(--adm-txt);border-color:rgba(255,31,46,.5)}
+.rev-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;padding:4px 8px;border-radius:999px;border:1px solid rgba(61,220,130,.4);background:rgba(61,220,130,.10);color:#7ee6a8}
+.rev-tag.off{border-color:rgba(255,59,71,.4);background:rgba(255,59,71,.10);color:#ff8a90}
+@media (max-width:720px){.rev-campos{grid-template-columns:1fr}}

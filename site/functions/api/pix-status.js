@@ -97,6 +97,7 @@ export async function onRequestGet({ request, env }) {
     dias: meta.dias,
     valor: pag.transaction_amount,
     metodo: pag.payment_method_id || 'pix',
+    ref: meta.ref || null,
   });
 
   if (!r.ok) {

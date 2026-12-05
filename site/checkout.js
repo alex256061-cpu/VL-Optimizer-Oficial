@@ -11,6 +11,24 @@
  */
 (function () {
   const PLANOS = { monthly: 'Mensal', lifetime: 'Vitalício', mensal: 'Mensal', vitalicio: 'Vitalício' };
+  const REF_KEY = 'vl-ref';
+  const REF_RE = /^[a-z0-9_-]{3,30}$/;
+
+  // O link do revendedor é /r/victor ou /?ref=victor. Guarda na hora do
+  // primeiro clique para a indicação não se perder se o cliente for criado
+  // conta/login no meio do caminho.
+  function capturarRef() {
+    try {
+      const v = String(new URLSearchParams(location.search).get('ref') || '').trim().toLowerCase();
+      if (REF_RE.test(v)) {
+        localStorage.setItem(REF_KEY, v);
+        return v;
+      }
+      const salvo = String(localStorage.getItem(REF_KEY) || '').trim().toLowerCase();
+      return REF_RE.test(salvo) ? salvo : '';
+    } catch (e) { return ''; }
+  }
+  const refRevendedor = capturarRef();
 
   let modal = null;
   let polling = null;
@@ -229,7 +247,7 @@
         const r = await fetch('/api/pix', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess.token },
-          body: JSON.stringify({ plano }),
+          body: JSON.stringify({ plano, ...(refRevendedor ? { ref: refRevendedor } : {}) }),
         });
         const d = await r.json();
 

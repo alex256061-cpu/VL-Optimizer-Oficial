@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="admin.css?v=9">
+<link rel="stylesheet" href="admin.css?v=10">
 </head>
 <body class="adm">
 
@@ -34,6 +34,10 @@
       <a class="adm-item" data-tab="vendas">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         Vendas
+      </a>
+      <a class="adm-item" data-tab="revendedores">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l1.5-1.5a5 5 0 0 0-7-7L10.5 6.5"/><path d="M14 11a5 5 0 0 0-7.5-.5L5 12a5 5 0 0 0 7 7l1.5-1.5"/></svg>
+        Revendedores
       </a>
       <a class="adm-item" data-tab="licencas">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M7 11h6"/></svg>
@@ -195,6 +199,71 @@
           <thead><tr><th>Data</th><th>Cliente</th><th>Plano</th><th>Valor</th><th>Método</th></tr></thead>
           <tbody id="tb-vendas"></tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- ─────────── REVENDEDORES ─────────── -->
+    <section class="adm-tab" id="tab-revendedores">
+      <div class="adm-cabeca">
+        <div>
+          <h1>Revendedores</h1>
+          <p>Links de indicação, vendas atribuídas e comissões a pagar.</p>
+        </div>
+        <button class="adm-btn pequeno" id="rev-novo" type="button">+ Novo revendedor</button>
+      </div>
+
+      <div class="adm-aviso" id="rev-aviso"></div>
+
+      <div class="adm-cards">
+        <div class="adm-card">
+          <div class="adm-card-n" id="rev-total">—</div>
+          <div class="adm-card-r">Revendedores</div>
+          <div class="adm-card-d" id="rev-total-d">—</div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-n" id="rev-vendas">—</div>
+          <div class="adm-card-r">Vendas indicadas</div>
+          <div class="adm-card-d" id="rev-vendas-d">—</div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-n" id="rev-pendente">—</div>
+          <div class="adm-card-r">Comissão pendente</div>
+          <div class="adm-card-d" id="rev-pendente-d">—</div>
+        </div>
+      </div>
+
+      <div class="adm-bloco">
+        <h2>Links e comissões</h2>
+        <div class="adm-tabela-wrap">
+          <table class="adm-tabela">
+            <thead><tr><th>Revendedor</th><th>Link</th><th>Comissão</th><th>Vendas</th><th>Pendente</th><th>Ações</th></tr></thead>
+            <tbody id="rev-lista"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="adm-bloco rev-form" id="rev-form" hidden>
+        <h2 id="rev-form-titulo">Novo revendedor</h2>
+        <div class="rev-campos">
+          <label>Código do link
+            <input id="rev-codigo" maxlength="30" placeholder="victor" autocomplete="off">
+            <small>Só letras minúsculas, números, - e _. Ex.: victor → /r/victor</small>
+          </label>
+          <label>Nome
+            <input id="rev-nome" maxlength="80" placeholder="Victor" autocomplete="off">
+          </label>
+          <label>E-mail (opcional)
+            <input id="rev-email" maxlength="120" placeholder="victor@email.com" autocomplete="off">
+          </label>
+          <label>Comissão (%)
+            <input id="rev-comissao" type="number" min="0" max="100" step="0.5" value="20">
+          </label>
+          <label class="rev-check"><input id="rev-ativo" type="checkbox" checked> Ativo (link funcionando)</label>
+        </div>
+        <div class="rev-form-acoes">
+          <button class="adm-btn pequeno" id="rev-salvar" type="button">Salvar revendedor</button>
+          <button class="adm-acao" id="rev-cancelar" type="button">Cancelar</button>
+        </div>
       </div>
     </section>
 
@@ -414,5 +483,6 @@
 <script src="admin-extra2.js?v=1"></script>
 <script src="admin-extra3.js?v=5"></script>
 <script src="admin-extra4.js?v=1"></script>
+<script src="admin-revendedores.js?v=1"></script>
 </body>
 </html>

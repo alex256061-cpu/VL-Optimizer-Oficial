@@ -73,6 +73,7 @@ export async function onRequestPost(context) {
       dias: meta.dias,
       valor: pag.transaction_amount,
       metodo: pag.payment_method_id || 'pix',
+      ref: meta.ref || null,
     };
   }
 
