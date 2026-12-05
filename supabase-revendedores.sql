@@ -27,6 +27,7 @@ create table if not exists public.revendedores (
 
 create unique index if not exists revendedores_codigo_ci_idx on public.revendedores (lower(codigo));
 create index if not exists revendedores_ativo_idx on public.revendedores (ativo);
+create unique index if not exists revendedores_email_ci_idx on public.revendedores (lower(email)) where email is not null;
 
 alter table public.revendedores enable row level security;
 -- Nenhuma policy: cliente comum nÃ£o lÃª nem escreve. Tudo via funÃ§Ãµes SECURITY DEFINER.
@@ -77,6 +78,15 @@ begin
       from public.revendedores
      where lower(codigo) = cod and ativo = true
      limit 1;
+    -- Autoindicação: se o próprio revendedor comprar pelo link dele, não gera
+    -- comissão. Sem isso ele teria desconto de 20% comprando para si.
+    if rev.id is not null
+       and lower(trim(coalesce(rev.email, ''))) <> ''
+       and lower(trim(coalesce(rev.email, ''))) = lower(trim(coalesce(p_email, ''))) then
+      rev.id := null;
+      rev.codigo := null;
+    end if;
+
     if rev.id is not null then
       pct := coalesce(rev.comissao_percent, 0);
       com := round(coalesce(p_valor, 0) * pct / 100.0, 2);

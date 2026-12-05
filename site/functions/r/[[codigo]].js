@@ -8,6 +8,8 @@
  * para o link ficar bonito e evitar mandar quem clicou para um código inválido.
  */
 
+import { limite, ipDe } from '../api/_limite.js';
+
 const CODIGO_RE = /^[a-z0-9_-]{3,30}$/;
 
 function pagina404() {
@@ -24,6 +26,15 @@ function pagina404() {
 export async function onRequest({ request, env, params }) {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+  }
+
+  // Evita varredura de códigos/link spam; o limite é por instância (KV seria global).
+  const bloqueio = limite('ref:' + ipDe(request), 60, 60 * 1000);
+  if (bloqueio) {
+    return new Response('Muitas tentativas. Tente de novo em alguns minutos.', {
+      status: 429,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
   }
 
   const codigo = String((params && params.codigo) || '').trim().toLowerCase();
