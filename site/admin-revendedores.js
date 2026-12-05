@@ -50,7 +50,7 @@
     const link = linkDe(r.codigo);
     const ativo = r.ativo === true;
     return '<tr data-id="' + r.id + '">' +
-      '<td><b>' + esc(r.nome || r.codigo) + '</b><br><small style="color:var(--adm-dim)">' + esc(r.email || ('@' + r.codigo)) + '</small>' +
+      '<td><b>' + esc(r.nome || r.codigo) + '</b><br><small style="color:var(--adm-dim)">' + esc(r.email || 'sem e-mail de acesso ao painel') + '</small>' +
         (r.ultima_venda ? '<br><small style="color:var(--adm-dim)">última venda: ' + data(r.ultima_venda) + '</small>' : '') + '</td>' +
       '<td><div class="rev-link"><span>/r/' + esc(r.codigo) + '</span><button type="button" data-copiar="' + esc(link) + '">copiar</button></div>' +
         '<small style="color:var(--adm-dim)">' + esc(link) + '</small></td>' +
