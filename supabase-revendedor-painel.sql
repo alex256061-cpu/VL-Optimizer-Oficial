@@ -25,9 +25,7 @@ begin
     raise exception 'sem acesso de revendedor';
   end if;
 
-  select lower(trim(u.email)) into v_email
-    from auth.users u
-   where u.id = auth.uid();
+  select lower(trim(coalesce(auth.jwt() ->> 'email', ''))) into v_email;
 
   select * into rev
     from public.revendedores r
