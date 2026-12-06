@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="parceiro.css?v=2">
+<link rel="stylesheet" href="parceiro.css?v=3">
 </head>
 <body class="pp">
 
@@ -22,7 +22,25 @@
 
 <div class="pp-overlay" id="pp-overlay" aria-hidden="true"></div>
 
-<div class="pp-app">
+<!-- Portão de acesso: o dashboard só é revelado depois que o RPC confirma
+     que auth.uid() é de um parceiro ativo. Quem não tem acesso vê somente isto. -->
+<div class="pp-gate" id="pp-gate">
+  <div class="pp-gate-card" role="status" aria-live="polite">
+    <div class="pp-gate-brand"><img src="assets/icon.png" alt=""><span><b>VL <em>Optimizer</em></b><small>Área de parceiros</small></span></div>
+    <div class="pp-gate-spin" id="pp-gate-spin" aria-hidden="true"></div>
+    <h1 id="pp-gate-title">Verificando acesso...</h1>
+    <p id="pp-gate-text">Validando sua conta de parceiro.</p>
+    <p class="pp-gate-account" id="pp-gate-account" hidden></p>
+    <div class="pp-gate-actions" id="pp-gate-actions" hidden>
+      <button class="pp-btn pp-btn-primary" id="pp-gate-retry" type="button">Tentar de novo</button>
+      <button class="pp-btn pp-btn-ghost" id="pp-gate-trocar" type="button" hidden>Sair e entrar com outra conta</button>
+      <a class="pp-btn pp-btn-ghost" href="/conta">Minha conta</a>
+    </div>
+    <noscript>Ative o JavaScript para acessar a área de parceiros.</noscript>
+  </div>
+</div>
+
+<div class="pp-app" id="pp-app" hidden>
 
   <aside class="pp-side" id="pp-side">
     <a class="pp-brand" href="/" aria-label="VL Optimizer">
@@ -104,19 +122,7 @@
       </div>
     </div>
 
-    <section class="pp-error" id="pp-erro" hidden>
-      <div class="pp-error-ic">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      </div>
-      <h2 id="pp-erro-titulo">Não consegui abrir seu painel</h2>
-      <p id="pp-erro-texto">Tente de novo em instantes.</p>
-      <p class="pp-error-conta" id="pp-erro-conta" hidden></p>
-      <div class="pp-error-actions">
-        <button class="pp-btn pp-btn-primary" id="pp-retry" type="button">Tentar de novo</button>
-        <button class="pp-btn pp-btn-ghost" id="pp-trocar-conta" type="button" hidden>Sair e entrar com outra conta</button>
-        <a class="pp-btn pp-btn-ghost" href="/conta">Minha conta</a>
-      </div>
-    </section>
+    
 
     <div id="pp-conteudo" hidden>
 
@@ -248,6 +254,6 @@
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite"></div>
 
 <script src="supabase-client.js"></script>
-<script src="parceiro.js?v=2"></script>
+<script src="parceiro.js?v=3"></script>
 </body>
 </html>

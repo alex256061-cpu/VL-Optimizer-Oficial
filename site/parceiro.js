@@ -57,12 +57,28 @@
     requestAnimationFrame(passo);
   }
 
-  function mostrarErro(titulo, texto) {
-    $('pp-carregando').hidden = true;
-    $('pp-conteudo').hidden = true;
-    $('pp-erro').hidden = false;
-    $('pp-erro-titulo').textContent = titulo;
-    $('pp-erro-texto').textContent = texto;
+  function mostrarGate(titulo, texto, opcoes) {
+    const o = opcoes || {};
+    $('pp-gate').hidden = false;
+    $('pp-app').hidden = true;
+    $('pp-gate-spin').hidden = true;
+    $('pp-gate-title').textContent = titulo;
+    $('pp-gate-text').textContent = texto;
+    $('pp-gate-account').hidden = !o.email;
+    $('pp-gate-account').textContent = o.email || '';
+    $('pp-gate-actions').hidden = false;
+    $('pp-gate-retry').hidden = !o.retry;
+    $('pp-gate-trocar').hidden = !o.trocar;
+  }
+
+  function prepararGate() {
+    $('pp-gate').hidden = false;
+    $('pp-app').hidden = true;
+    $('pp-gate-spin').hidden = false;
+    $('pp-gate-title').textContent = 'Verificando acesso...';
+    $('pp-gate-text').textContent = 'Validando sua conta de parceiro.';
+    $('pp-gate-account').hidden = true;
+    $('pp-gate-actions').hidden = true;
   }
 
   function abrirMenu(abrir) {
@@ -86,8 +102,7 @@
   async function carregarPainel() {
     if (carregando) return;
     carregando = true;
-    $('pp-erro').hidden = true;
-    $('pp-carregando').hidden = false;
+    prepararGate();
     $('pp-conteudo').hidden = true;
 
     try {
@@ -154,23 +169,24 @@
 
       renderizarVendas();
       $('pp-carregando').hidden = true;
+      $('pp-gate').hidden = true;
+      $('pp-app').hidden = false;
       $('pp-conteudo').hidden = false;
       document.title = 'Painel do parceiro · ' + nome;
     } catch (e) {
       const msg = String(e && e.message || '');
+      const email = sessaoAtual && sessaoAtual.user && sessaoAtual.user.email;
       if (/sem acesso de revendedor/i.test(msg)) {
-        mostrarErro('Conta não vinculada', 'Esta conta ainda não está cadastrada como parceiro. Fale com o administrador para liberar seu painel.');
-        const email = sessaoAtual && sessaoAtual.user && sessaoAtual.user.email;
-        if (email) {
-          $('pp-erro-conta').hidden = false;
-          $('pp-erro-conta').textContent = 'Você está logado como ' + email + '. Para acessar o painel do Victor, saia e entre com a conta dele.';
-          $('pp-trocar-conta').hidden = false;
-        }
+        mostrarGate(
+          'Acesso restrito',
+          'Esta conta não está vinculada como parceiro. O painel é exclusivo para revendedores cadastrados.',
+          { email: email || '', trocar: !!email }
+        );
       } else if (/sessão|sessao|login|401|jwt/i.test(msg)) {
         location.href = '/entrar?voltar=/parceiro';
         return;
       } else {
-        mostrarErro('Não consegui carregar seu painel', 'Parece que a conexão falhou. Tente de novo em instantes.');
+        mostrarGate('Não consegui verificar agora', 'A conexão falhou. Tente de novo em instantes.', { retry: true, trocar: !!email, email: email || '' });
       }
     }
     carregando = false;
@@ -290,10 +306,10 @@
     }, { passive: true });
   }
 
-  const retry = $('pp-retry');
+  const retry = $('pp-gate-retry');
   if (retry) retry.addEventListener('click', carregarPainel);
 
-  const trocar = $('pp-trocar-conta');
+  const trocar = $('pp-gate-trocar');
   if (trocar) trocar.addEventListener('click', async () => {
     try { await SUPABASE.sair(); } catch (e) { }
     location.href = '/entrar?voltar=/parceiro';

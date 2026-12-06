@@ -324,3 +324,25 @@ body.pp [hidden]{display:none!important}
   .pp *,.pp *::before,.pp *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .pp-reveal{animation:none}
 }
+
+/* ── portão de acesso ──────────────────────────────────────────────────── */
+.pp-gate{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:22px;background:
+  radial-gradient(55% 50% at 50% 0%,rgba(255,31,46,.10),transparent 70%),
+  radial-gradient(50% 45% at 100% 100%,rgba(94,59,255,.08),transparent 70%),
+  #07030a}
+.pp-gate-card{width:min(420px,100%);text-align:center;border:1px solid rgba(255,255,255,.08);border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));padding:30px 26px;box-shadow:0 30px 90px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.pp-gate-card::before{content:'';position:absolute;left:50%;top:-100px;width:260px;height:160px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(255,31,46,.2),transparent 70%);pointer-events:none}
+.pp-gate-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:22px;position:relative;z-index:1}
+.pp-gate-brand img{width:34px;height:34px;border-radius:10px;box-shadow:0 8px 22px rgba(255,31,46,.2)}
+.pp-gate-brand span{text-align:left}
+.pp-gate-brand b{display:block;font-size:14px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.pp-gate-brand b em{font-style:normal;color:var(--red3)}
+.pp-gate-brand small{display:block;color:var(--muted2);font-size:9.5px;margin-top:2px;letter-spacing:.04em}
+.pp-gate-spin{width:25px;height:25px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:var(--red);margin:0 auto 15px;animation:pcspin .8s linear infinite}
+.pp-gate h1{font-size:21px;letter-spacing:-.03em;margin:0 0 7px;font-weight:800;color:#fff}
+.pp-gate p{font-size:11.5px;line-height:1.65;color:var(--muted);margin:0 auto;max-width:320px}
+.pp-gate-account{font-size:10.5px!important;color:rgba(255,255,255,.5)!important;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:8px 10px;margin:13px auto 0!important;max-width:330px;word-break:break-word}
+.pp-gate-actions{display:flex;flex-direction:column;gap:7px;margin-top:17px;position:relative;z-index:1}
+.pp-gate-actions .pp-btn{width:100%}
+.pp-gate noscript{display:block;font-size:10px;color:#ff9a9a;margin-top:14px}
+@media(max-width:480px){.pp-gate-card{padding:25px 19px;border-radius:17px}.pp-gate h1{font-size:19px}}
