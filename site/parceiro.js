@@ -28,6 +28,7 @@
   const timing = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 850;
 
   let dados = null;
+  let sessaoAtual = null;
   let filtro = 'todas';
   let busca = '';
   let carregando = false;
@@ -92,6 +93,7 @@
     try {
       const s = await sessao();
       if (!s) return;
+      sessaoAtual = s;
       const r = await fetch(SUPABASE.URL + '/rest/v1/rpc/revendedor_painel', {
         method: 'POST',
         headers: {
@@ -158,6 +160,12 @@
       const msg = String(e && e.message || '');
       if (/sem acesso de revendedor/i.test(msg)) {
         mostrarErro('Conta não vinculada', 'Esta conta ainda não está cadastrada como parceiro. Fale com o administrador para liberar seu painel.');
+        const email = sessaoAtual && sessaoAtual.user && sessaoAtual.user.email;
+        if (email) {
+          $('pp-erro-conta').hidden = false;
+          $('pp-erro-conta').textContent = 'Você está logado como ' + email + '. Para acessar o painel do Victor, saia e entre com a conta dele.';
+          $('pp-trocar-conta').hidden = false;
+        }
       } else if (/sessão|sessao|login|401|jwt/i.test(msg)) {
         location.href = '/entrar?voltar=/parceiro';
         return;
@@ -284,6 +292,12 @@
 
   const retry = $('pp-retry');
   if (retry) retry.addEventListener('click', carregarPainel);
+
+  const trocar = $('pp-trocar-conta');
+  if (trocar) trocar.addEventListener('click', async () => {
+    try { await SUPABASE.sair(); } catch (e) { }
+    location.href = '/entrar?voltar=/parceiro';
+  });
 
   carregarPainel();
 })();
