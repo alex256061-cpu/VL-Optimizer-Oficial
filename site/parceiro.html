@@ -104,13 +104,21 @@
       </button>
       <div class="pp-breadcrumb"><span>Parceiros</span><i>/</i><b id="pp-breadcrumb-atual">Visão geral</b></div>
       <div class="pp-top-actions">
-        <span class="pp-live"><i></i> Painel ativo</span>
+        <span class="pp-live" id="pp-live-status"><i></i> Painel ativo</span>
         <button class="pp-btn pp-btn-ghost" id="pp-top-copy" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           Copiar link
         </button>
       </div>
     </header>
+
+    <div class="pp-demo" id="pp-demo" hidden>
+      <div class="pp-demo-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5v5c0 4.5-3 7.5-9 9-6-1.5-9-4.5-9-9V8l9-5z"/><path d="M9.5 12.5l1.8 1.8 3.4-3.6"/></svg>
+      </div>
+      <div class="pp-demo-txt"><b>Modo demonstração</b><small>Os números abaixo são fictícios, só para mostrar como o painel funciona.</small></div>
+      <button class="pp-demo-btn" id="pp-demo-sair" type="button">Ver painel real</button>
+    </div>
 
     <div class="pp-skeleton" id="pp-carregando" aria-live="polite">
       <div class="pp-sk-hero pp-sk"></div>
@@ -260,6 +268,6 @@
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite"></div>
 
 <script src="/supabase-client.js"></script>
-<script src="/parceiro.js?v=7"></script>
+<script src="/parceiro.js?v=8"></script>
 </body>
 </html>

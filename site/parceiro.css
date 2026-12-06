@@ -378,3 +378,15 @@ body.pp-view-como .pp-sidecol{display:block}
 body.pp-view-como .pp-how{max-width:none;margin:0}
 body.pp-view-como .pp-foot{max-width:720px;margin-left:auto;margin-right:auto}
 @media(max-width:980px){body.pp-view-link .pp-sidecol,body.pp-view-como .pp-sidecol{grid-template-columns:1fr}}
+
+/* ── modo demonstração ─────────────────────────────────────────────────── */
+.pp-demo{display:flex;align-items:center;gap:12px;margin:0 0 18px;border:1px solid rgba(255,181,71,.26);background:linear-gradient(100deg,rgba(255,181,71,.10),rgba(255,255,255,.018));border-radius:12px;padding:11px 13px;flex-wrap:wrap}
+.pp-demo-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.22);color:#ffc46a;flex:0 0 auto}
+.pp-demo-ic svg{width:14px;height:14px}
+.pp-demo-txt{min-width:0;flex:1}
+.pp-demo-txt b{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffc46a}
+.pp-demo-txt small{display:block;font-size:10px;color:rgba(255,255,255,.4);line-height:1.45;margin-top:2px}
+.pp-demo-btn{border:1px solid rgba(255,181,71,.28);background:rgba(255,181,71,.07);color:#ffc46a;border-radius:8px;padding:7px 10px;font:inherit;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.18s}
+.pp-demo-btn:hover{background:rgba(255,181,71,.14);border-color:rgba(255,181,71,.5)}
+.pp-live.demo{border-color:rgba(255,181,71,.32);background:rgba(255,181,71,.08);color:#ffc46a}
+.pp-live.demo i{background:#ffb547;box-shadow:0 0 8px #ffb547}

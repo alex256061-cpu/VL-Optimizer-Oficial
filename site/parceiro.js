@@ -27,6 +27,11 @@
   const primeiroNome = (n) => String(n || '').trim().split(/\s+/)[0] || 'parceiro';
   const timing = () => (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 0 : 850;
 
+  const DEMO_KEY = 'vl-parceiro-demo';
+  const demoParam = new URLSearchParams(location.search).get('demo');
+  if (demoParam === '1') { try { localStorage.setItem(DEMO_KEY, '1'); } catch (e) { } }
+  let demoAtivo = (() => { try { return localStorage.getItem(DEMO_KEY) === '1'; } catch (e) { return false; } })();
+
   let dados = null;
   let sessaoAtual = null;
   let filtro = 'todas';
@@ -99,6 +104,54 @@
     return s;
   }
 
+
+  // Dados fictícios do modo demonstração. Nada aqui é gravado no banco nem
+  // entra em comissão; serve só para o parceiro entender o painel.
+  function dadosDemo(pct) {
+    const base = [
+      { h: 2, cliente: 'm***s@gmail.com', plano: 'mensal', valor: 40, pago: false },
+      { h: 18, cliente: 'j***a@hotmail.com', plano: 'vitalicio', valor: 99, pago: false },
+      { h: 30, cliente: 'l***r@gmail.com', plano: 'mensal', valor: 40, pago: false },
+      { h: 52, cliente: 'g***o@outlook.com', plano: 'mensal', valor: 40, pago: true },
+      { h: 76, cliente: 'a***l@gmail.com', plano: 'vitalicio', valor: 99, pago: true },
+      { h: 100, cliente: 'r***z@yahoo.com', plano: 'mensal', valor: 40, pago: true },
+      { h: 130, cliente: 'p***o@gmail.com', plano: 'mensal', valor: 40, pago: true }
+    ];
+    const vendas = base.map((v, i) => ({
+      id: 9000 + i,
+      criado_em: new Date(Date.now() - v.h * 3600000).toISOString(),
+      cliente: v.cliente,
+      plano: v.plano,
+      valor: v.valor,
+      comissao_valor: Number((v.valor * pct / 100).toFixed(2)),
+      comissao_paga: v.pago,
+      metodo: 'pix'
+    }));
+    const total = vendas.reduce((s, v) => s + v.valor, 0);
+    const com = vendas.reduce((s, v) => s + v.comissao_valor, 0);
+    const paga = vendas.filter((v) => v.comissao_paga).reduce((s, v) => s + v.comissao_valor, 0);
+    return {
+      vendas,
+      resumo: {
+        vendas: vendas.length,
+        total_vendido: total,
+        comissao_total: Number(com.toFixed(2)),
+        comissao_paga: Number(paga.toFixed(2)),
+        comissao_pendente: Number((com - paga).toFixed(2))
+      }
+    };
+  }
+
+  function mostrarDemoUI() {
+    const bar = $('pp-demo');
+    if (bar) bar.hidden = false;
+    const live = $('pp-live-status');
+    if (live) {
+      live.classList.add('demo');
+      live.innerHTML = '<i></i> Modo demonstração';
+    }
+  }
+
   async function carregarPainel() {
     if (carregando) return;
     carregando = true;
@@ -126,8 +179,16 @@
       dados = j;
 
       const rev = j.revendedor;
-      const resumo = j.resumo || {};
+      let resumo = j.resumo || {};
       const pct = Number(rev.comissao_percent) || 0;
+      if (demoAtivo) {
+        const ficticio = dadosDemo(pct);
+        resumo = ficticio.resumo;
+        j.resumo = resumo;
+        j.vendas = ficticio.vendas;
+        dados = j;
+        mostrarDemoUI();
+      }
       const nome = rev.nome || rev.codigo || 'Parceiro';
       const primeiro = primeiroNome(nome);
 
@@ -172,7 +233,7 @@
       $('pp-gate').hidden = true;
       $('pp-app').hidden = false;
       $('pp-conteudo').hidden = false;
-      document.title = 'Painel do parceiro · ' + nome + ' · ' + ROTA_CFG.titulo;
+      document.title = 'Painel do parceiro · ' + nome + ' · ' + ROTA_CFG.titulo + (demoAtivo ? ' · Demonstração' : '');
     } catch (e) {
       const msg = String(e && e.message || '');
       const email = sessaoAtual && sessaoAtual.user && sessaoAtual.user.email;
@@ -274,6 +335,7 @@
 
   const sair = $('pp-sair');
   if (sair) sair.addEventListener('click', async () => {
+    try { localStorage.removeItem(DEMO_KEY); } catch (e) { }
     try { await SUPABASE.sair(); } catch (e) { }
     location.href = '/';
   });
@@ -346,8 +408,16 @@
 
   const trocar = $('pp-gate-trocar');
   if (trocar) trocar.addEventListener('click', async () => {
+    try { localStorage.removeItem(DEMO_KEY); } catch (e) { }
     try { await SUPABASE.sair(); } catch (e) { }
     location.href = '/parceiro-entrar';
+  });
+
+  const sairDemo = $('pp-demo-sair');
+  if (sairDemo) sairDemo.addEventListener('click', () => {
+    try { localStorage.removeItem(DEMO_KEY); } catch (e) { }
+    const pg = new URLSearchParams(location.search).get('pagina');
+    location.href = '/parceiro' + (pg ? '?pagina=' + encodeURIComponent(pg) : '');
   });
 
   carregarPainel();
