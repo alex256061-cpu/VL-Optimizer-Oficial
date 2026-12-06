@@ -108,10 +108,17 @@
 
   $('pl-form').addEventListener('submit', entrar);
 
-  $('pl-eye').addEventListener('click', () => {
+  const OLHO_ABERTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  const OLHO_FECHADO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.8 10.8 0 0 1 12 6c6.5 0 10 6 10 6a17.5 17.5 0 0 1-3.1 3.7M6.6 6.7C3.5 8.6 2 12 2 12s3.5 6 10 6a10 10 0 0 0 4.1-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  const olho = $('pl-eye');
+  olho.addEventListener('click', () => {
     const mostrar = senhaInput.type === 'password';
     senhaInput.type = mostrar ? 'text' : 'password';
-    $('pl-eye').setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    olho.innerHTML = mostrar ? OLHO_FECHADO : OLHO_ABERTO;
+    olho.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    olho.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    olho.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+    senhaInput.focus();
   });
 
   $('pl-trocar').addEventListener('click', sairParaLogin);
