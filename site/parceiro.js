@@ -95,7 +95,7 @@
 
   async function sessao() {
     const s = await SUPABASE.sessaoValida();
-    if (!s) { location.href = '/entrar?voltar=/parceiro'; return null; }
+    if (!s) { location.href = '/parceiro-entrar'; return null; }
     return s;
   }
 
@@ -183,7 +183,7 @@
           { email: email || '', trocar: !!email }
         );
       } else if (/sessão|sessao|login|401|jwt/i.test(msg)) {
-        location.href = '/entrar?voltar=/parceiro';
+        location.href = '/parceiro-entrar';
         return;
       } else {
         mostrarGate('Não consegui verificar agora', 'A conexão falhou. Tente de novo em instantes.', { retry: true, trocar: !!email, email: email || '' });
@@ -312,7 +312,7 @@
   const trocar = $('pp-gate-trocar');
   if (trocar) trocar.addEventListener('click', async () => {
     try { await SUPABASE.sair(); } catch (e) { }
-    location.href = '/entrar?voltar=/parceiro';
+    location.href = '/parceiro-entrar';
   });
 
   carregarPainel();
