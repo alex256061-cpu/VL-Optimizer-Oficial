@@ -1,13 +1,7 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- SEGURANÇA DOS REVENDEDORES — autoindicação + e-mail único
---
--- Rodar uma vez no SQL Editor. Substitui a registrar_venda() para impedir que
--- o próprio revendedor ganhe comissão comprando pelo próprio link.
+-- SEGURANÇA DOS REVENDEDORES — autoindicação + e-mail único + role
 -- Rodar depois do supabase-revendedores.sql.
 -- ═══════════════════════════════════════════════════════════════════════════
-
-create unique index if not exists revendedores_email_ci_idx
-  on public.revendedores (lower(email)) where email is not null;
 create or replace function public.registrar_venda(
   p_pagamento text,
   p_email text,
@@ -29,7 +23,7 @@ declare
   cod text := lower(regexp_replace(trim(coalesce(p_ref, '')), '[^a-zA-Z0-9_-]', '', 'g'));
 begin
   -- sÃ³ service_role (Cloudflare Functions) registra venda; cliente nunca chama direto
-  if auth.uid() is not null then
+  if coalesce(auth.role(), '') <> 'service_role' then
     raise exception 'sem permissao';
   end if;
 
@@ -83,5 +77,10 @@ end;
 $$;
 revoke all on function public.registrar_venda(text, text, text, numeric, int, text, text) from public, anon, authenticated;
 grant execute on function public.registrar_venda(text, text, text, numeric, int, text, text) to service_role;
+
+-- Só depois da função: se houver e-mail duplicado legado, o índice falha e o
+-- operador vê o erro (em vez de abortar no meio com a função antiga).
+create unique index if not exists revendedores_email_ci_idx
+  on public.revendedores (lower(email)) where email is not null;
 
 notify pgrst, 'reload schema';

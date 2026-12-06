@@ -1,4 +1,15 @@
 import { processarAprovado, emailCompradorValido } from './_venda.js';
+import { limite, ipDe } from './_limite.js';
+
+function mascararEmail(valor) {
+  const e = String(valor || '').trim();
+  const at = e.indexOf('@');
+  if (at < 1) return '***';
+  const local = e.slice(0, at);
+  const dominio = e.slice(at);
+  if (local.length <= 2) return local[0] + '***' + dominio;
+  return local[0] + '***' + local[local.length - 1] + dominio;
+}
 
 /**
  * functions/api/webhook.js — recebe o aviso do Mercado Pago e libera o plano.
@@ -12,7 +23,13 @@ import { processarAprovado, emailCompradorValido } from './_venda.js';
 
 export async function onRequestPost({ request, env }) {
   const responder = (obj, status = 200) =>
-    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json' } });
+    new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+  // O webhook é público (o Mercado Pago chama), então limita abuso e só aceita
+  // id numérico. Sem isso, qualquer um podia usar nosso token para varrer
+  // pagamentos aprovados na API do MP.
+  const bloqueio = limite('webhook:' + ipDe(request), 300, 10 * 60 * 1000);
+  if (bloqueio) return responder({ ok: false, erro: bloqueio.erro }, 429);
 
   let aviso = {};
   try {
@@ -23,10 +40,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   const tipo = aviso.type || aviso.topic || '';
-  const idPagamento = aviso?.data?.id || aviso?.id;
+  const idPagamento = String(aviso?.data?.id || aviso?.id || '').trim();
 
   if (!/payment/.test(String(tipo)) || !idPagamento) {
     return responder({ ok: true, ignorado: tipo || 'sem tipo' });
+  }
+  if (!/^\d+$/.test(idPagamento)) {
+    return responder({ ok: true, ignorado: 'id invalido' });
   }
 
   if (!env.MP_ACCESS_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_SERVICE) {
@@ -76,7 +96,7 @@ export async function onRequestPost({ request, env }) {
   return responder({
     ok: true,
     liberado: true,
-    email,
+    email: mascararEmail(email),
     conta_criada: !!r.contaCriada,
     aviso_email: !!r.avisoEmail,
     dias: r.dias === null ? 'vitalício' : r.dias + ' dias',

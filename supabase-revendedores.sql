@@ -17,6 +17,7 @@
 create table if not exists public.revendedores (
   id               bigserial primary key,
   codigo           text not null unique,          -- victor (slug do link)
+  user_id          uuid unique references auth.users(id) on delete set null,
   nome             text not null,
   email            text,                          -- opcional, para contato/PIX da comissÃ£o
   comissao_percent numeric(5,2) not null default 20 check (comissao_percent >= 0 and comissao_percent <= 100),
@@ -69,7 +70,7 @@ declare
   cod text := lower(regexp_replace(trim(coalesce(p_ref, '')), '[^a-zA-Z0-9_-]', '', 'g'));
 begin
   -- sÃ³ service_role (Cloudflare Functions) registra venda; cliente nunca chama direto
-  if auth.uid() is not null then
+  if coalesce(auth.role(), '') <> 'service_role' then
     raise exception 'sem permissao';
   end if;
 
@@ -154,7 +155,7 @@ begin
       select jsonb_agg(x)
       from (
         select
-          r.id, r.codigo, r.nome, r.email, r.comissao_percent, r.ativo, r.criado_em,
+          r.id, r.codigo, r.user_id, r.nome, r.email, r.comissao_percent, r.ativo, r.criado_em,
           count(v.id)::int as vendas,
           coalesce(sum(v.valor), 0) as vendido,
           coalesce(sum(v.comissao_valor), 0) as comissao_total,
@@ -187,6 +188,7 @@ set search_path = public
 as $$
 declare
   cod text;
+  uid uuid;
   pct numeric(5,2);
   saida jsonb;
 begin
@@ -202,11 +204,25 @@ begin
     raise exception 'nome do revendedor e obrigatorio';
   end if;
 
+  -- O painel do parceiro usa auth.uid(), nunca o claim de e-mail. Para ligar,
+  -- a conta do revendedor precisa existir no Auth com exatamente este e-mail.
+  if nullif(trim(coalesce(p_email, '')), '') is not null then
+    select u.id into uid from auth.users u
+     where lower(trim(u.email)) = lower(trim(p_email))
+     limit 1;
+    if uid is null then
+      raise exception 'conta do revendedor nao encontrada: crie a conta com este e-mail antes de vincular';
+    end if;
+  elsif coalesce(p_ativo, true) then
+    raise exception 'e-mail do revendedor e obrigatorio para deixar o painel ativo';
+  end if;
+
   pct := greatest(0, least(100, coalesce(p_comissao, 20)));
 
-  insert into public.revendedores (codigo, nome, email, comissao_percent, ativo)
-  values (cod, left(trim(p_nome), 80), nullif(lower(trim(coalesce(p_email, ''))), ''), pct, coalesce(p_ativo, true))
+  insert into public.revendedores (codigo, user_id, nome, email, comissao_percent, ativo)
+  values (cod, uid, left(trim(p_nome), 80), nullif(lower(trim(coalesce(p_email, ''))), ''), pct, coalesce(p_ativo, true))
   on conflict (codigo) do update set
+    user_id = excluded.user_id,
     nome = excluded.nome,
     email = excluded.email,
     comissao_percent = excluded.comissao_percent,
@@ -277,9 +293,9 @@ notify pgrst, 'reload schema';
 -- ═══════════════════════════════════════════════════════════════════════════
 -- PAINEL DO REVENDEDOR (/parceiro)
 --
--- O revendedor entra com a conta cujo e-mail está cadastrado em
--- public.revendedores.email. A função identifica o usuário pelo JWT — o
--- cliente nunca manda o código do revendedor — e devolve só as vendas dele.
+-- O revendedor entra com a conta cujo user_id está vinculado em
+-- public.revendedores.user_id. A função identifica auth.uid() — o
+-- cliente nunca manda código/e-mail — e devolve só as vendas dele.
 -- ═══════════════════════════════════════════════════════════════════════════
 create or replace function public.revendedor_painel()
 returns jsonb
@@ -288,7 +304,6 @@ security definer
 set search_path = public
 as $$
 declare
-  v_email text;
   rev public.revendedores%rowtype;
   saida jsonb;
 begin
@@ -296,13 +311,11 @@ begin
     raise exception 'sem acesso de revendedor';
   end if;
 
-  select lower(trim(coalesce(auth.jwt() ->> 'email', ''))) into v_email;
 
   select * into rev
     from public.revendedores r
-   where lower(trim(r.email)) = v_email
+   where r.user_id = auth.uid()
      and r.ativo = true
-   order by r.id
    limit 1;
 
   if rev.id is null then

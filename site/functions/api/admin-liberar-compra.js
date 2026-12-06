@@ -45,7 +45,6 @@ export async function onRequestPost(context) {
       dias: corpo.dias === undefined ? 30 : corpo.dias,
       valor: Number(corpo.valor || 0),
       metodo: 'teste',
-      ref: String(corpo.ref || '').trim().toLowerCase() || null,
     };
   } else {
     const id = String(corpo.pagamentoId || '').replace(/\D/g, '');

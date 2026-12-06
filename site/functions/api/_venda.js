@@ -110,11 +110,8 @@ export async function processarAprovado({ base, svc, env }, dados) {
     }
   } catch (e) { }
 
-  if (userId && jaEraPro) {
-    // já liberado antes (webhook + pix-status podem chegar os dois): não manda e-mail de novo
-    return { ok: true, email, plano, dias, contaCriada: false, avisoEmail: false, jaEraPro: true };
-  }
-
+  // Quem já é pro também compra: renovação e upgrade precisam passar pelo
+  // liberar_plano. O e-mail de boas-vindas continua só para conta nova.
   if (!userId) {
     // 3) cria a conta (e-mail confirmado) — o trigger handle_new_user cria o profile
     const senha = 'VL' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10) + '!9A';
@@ -199,5 +196,5 @@ export async function processarAprovado({ base, svc, env }, dados) {
     await tarefa;
   } catch (e) { }
 
-  return { ok: !!liberou, email, plano, dias, contaCriada, avisoEmail };
+  return { ok: !!liberou, email, plano, dias, contaCriada, avisoEmail, jaEraPro };
 }

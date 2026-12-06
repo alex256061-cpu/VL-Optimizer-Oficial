@@ -53,7 +53,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const chavePlano = String(corpo.plano || '').toLowerCase();
-  const plano = PLANOS[chavePlano];
+  // hasOwn evita "__proto__"/"constructor" passarem como plano válido.
+  const plano = Object.prototype.hasOwnProperty.call(PLANOS, chavePlano) ? PLANOS[chavePlano] : null;
   if (!plano) return responder(env, { erro: 'Plano desconhecido.' }, 400);
 
   // Código do revendedor vindo do link /r/<codigo> (checkout.js). O banco

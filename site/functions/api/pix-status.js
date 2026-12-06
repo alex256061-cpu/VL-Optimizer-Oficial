@@ -37,7 +37,13 @@ export async function onRequestGet({ request, env }) {
     return new Response(JSON.stringify({ erro: bloqueio.erro }), { status: 429, headers: { 'Content-Type': 'application/json' } });
   }
 
-  const cors = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
+  const origem = String(env.SITE_URL || 'https://vl-optimizer.pages.dev').replace(/\/+$/, '');
+  const cors = {
+    'Access-Control-Allow-Origin': origem,
+    'Vary': 'Origin',
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store',
+  };
   const responder = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: cors });
 
   const id = new URL(request.url).searchParams.get('id');
@@ -77,19 +83,9 @@ export async function onRequestGet({ request, env }) {
   const base = env.SUPABASE_URL.replace(/\/$/, '');
   const svc = env.SUPABASE_SERVICE;
 
-  // 3. já está liberado? (webhook pode ter chegado antes) — evita e-mail repetido
-  try {
-    const r = await fetch(
-      base + '/rest/v1/profiles?select=plan&email=eq.' + encodeURIComponent(email),
-      { headers: { apikey: svc, Authorization: 'Bearer ' + svc, 'Content-Type': 'application/json' } }
-    );
-    const lista = r.ok ? await r.json() : [];
-    if (Array.isArray(lista) && lista[0] && lista[0].plan === 'pro') {
-      return responder({ status, liberado: true, email: mascararEmail(email), conta_criada: false });
-    }
-  } catch (e) { }
-
-  // 4. libera (cria conta se precisar) e grava a venda
+  // 3. grava a venda e libera/renova. Não retornar cedo só porque a conta já
+  // é pro: o webhook pode não chegar, e a comissão/renovação precisa ser
+  // registrada. processarAprovado() é idempotente e não manda e-mail repetido.
   const r = await processarAprovado({ base, svc, env }, {
     pagamentoId: String(id),
     email,
