@@ -29,6 +29,7 @@
 
   let dados = null;
   let sessaoAtual = null;
+  let navLockAte = 0;
   let filtro = 'todas';
   let busca = '';
   let carregando = false;
@@ -283,13 +284,46 @@
   const overlay = $('pp-overlay');
   if (overlay) overlay.addEventListener('click', fecharMenu);
 
-  // Navegação: fecha no mobile e marca ativo
-  document.querySelectorAll('.pp-nav-item').forEach((a) => {
-    a.addEventListener('click', () => {
-      document.querySelectorAll('.pp-nav-item').forEach((x) => x.classList.toggle('is-active', x === a));
-      fecharMenu();
+  // Navegação: rolagem explícita até a seção. Em telas grandes as seções
+  // podem já estar visíveis, então além de rolar damos um destaque no destino.
+  function irParaSecao(a, ev) {
+    const href = a.getAttribute('href') || '';
+    if (href.charAt(0) !== '#') return;
+    ev.preventDefault();
+    const alvo = document.querySelector(href);
+    if (!alvo) return;
+
+    navLockAte = Date.now() + 1400;
+    document.querySelectorAll('.pp-nav-item').forEach((x) => x.classList.toggle('is-active', x === a));
+    fecharMenu();
+    try { history.replaceState(null, '', href); } catch (e) { }
+    alvo.scrollIntoView({ behavior: timing() ? 'smooth' : 'auto', block: 'start' });
+    alvo.classList.remove('pp-focus');
+    void alvo.offsetWidth;
+    alvo.classList.add('pp-focus');
+    setTimeout(() => alvo.classList.remove('pp-focus'), 1500);
+  }
+  const linksNav = Array.from(document.querySelectorAll('.pp-nav-item'));
+  linksNav.forEach((a) => a.addEventListener('click', (ev) => irParaSecao(a, ev)));
+
+  // Mantém o item do menu sincronizado com a seção visível.
+  if ('IntersectionObserver' in window) {
+    const mapa = new Map();
+    linksNav.forEach((a) => {
+      const alvo = document.querySelector(a.getAttribute('href') || '');
+      if (alvo) mapa.set(alvo, a);
     });
-  });
+    const obs = new IntersectionObserver((entradas) => {
+      if (Date.now() < navLockAte) return;
+      entradas.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const a = mapa.get(e.target);
+        if (!a) return;
+        linksNav.forEach((x) => x.classList.toggle('is-active', x === a));
+      });
+    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
+    mapa.forEach((a, alvo) => obs.observe(alvo));
+  }
 
   // Sombra do topo ao rolar
   const main = document.querySelector('.pp-main');

@@ -346,3 +346,11 @@ body.pp [hidden]{display:none!important}
 .pp-gate-actions .pp-btn{width:100%}
 .pp-gate noscript{display:block;font-size:10px;color:#ff9a9a;margin-top:14px}
 @media(max-width:480px){.pp-gate-card{padding:25px 19px;border-radius:17px}.pp-gate h1{font-size:19px}}
+
+/* Destaque ao navegar para uma seção que já está na tela */
+.pp-hero.pp-focus,.pp-card.pp-focus{animation:ppFocus 1.4s var(--ease)}
+@keyframes ppFocus{
+  0%{box-shadow:0 0 0 0 rgba(255,31,46,.0),inset 0 0 0 1px rgba(255,31,46,.0)}
+  18%{box-shadow:0 0 0 4px rgba(255,31,46,.14),inset 0 0 0 1px rgba(255,31,46,.45)}
+  100%{box-shadow:0 0 0 0 rgba(255,31,46,0),inset 0 0 0 1px rgba(255,31,46,0)}
+}
