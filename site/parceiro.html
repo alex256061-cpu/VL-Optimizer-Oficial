@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Painel do parceiro · VL Optimizer</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="assets/icon.png">
+<link rel="icon" href="/assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="parceiro.css?v=4">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/parceiro.css?v=7">
 </head>
 <body class="pp">
 
@@ -26,7 +26,7 @@
      que auth.uid() é de um parceiro ativo. Quem não tem acesso vê somente isto. -->
 <div class="pp-gate" id="pp-gate">
   <div class="pp-gate-card" role="status" aria-live="polite">
-    <div class="pp-gate-brand"><img src="assets/icon.png" alt=""><span><b>VL <em>Optimizer</em></b><small>Área de parceiros</small></span></div>
+    <div class="pp-gate-brand"><img src="/assets/icon.png" alt=""><span><b>VL <em>Optimizer</em></b><small>Área de parceiros</small></span></div>
     <div class="pp-gate-spin" id="pp-gate-spin" aria-hidden="true"></div>
     <h1 id="pp-gate-title">Verificando acesso...</h1>
     <p id="pp-gate-text">Validando sua conta de parceiro.</p>
@@ -44,25 +44,25 @@
 
   <aside class="pp-side" id="pp-side">
     <a class="pp-brand" href="/" aria-label="VL Optimizer">
-      <img src="assets/icon.png" alt="">
+      <img src="/assets/icon.png" alt="">
       <span><b>VL <em>Optimizer</em></b><small>Painel do parceiro</small></span>
     </a>
 
     <div class="pp-side-label">Navegação</div>
     <nav class="pp-nav" aria-label="Menu do parceiro">
-      <a href="#inicio" class="pp-nav-item is-active" data-nav="inicio">
+      <a href="/parceiro" class="pp-nav-item is-active" data-nav="inicio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
         Visão geral
       </a>
-      <a href="#vendas" class="pp-nav-item" data-nav="vendas">
+      <a href="/parceiro/vendas" class="pp-nav-item" data-nav="vendas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         Minhas vendas
       </a>
-      <a href="#link" class="pp-nav-item" data-nav="link">
+      <a href="/parceiro/link" class="pp-nav-item" data-nav="link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l1.5-1.5a5 5 0 0 0-7-7L10.5 6.5"/><path d="M14 11a5 5 0 0 0-7.5-.5L5 12a5 5 0 0 0 7 7l1.5-1.5"/></svg>
         Meu link
       </a>
-      <a href="#como" class="pp-nav-item" data-nav="como">
+      <a href="/parceiro/como-funciona" class="pp-nav-item" data-nav="como">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 5.8 1c-.6 1.2-2.9 1.6-2.9 3M12 17h.01"/></svg>
         Como funciona
       </a>
@@ -102,7 +102,7 @@
       <button class="pp-menu-btn" id="pp-menu" type="button" aria-label="Abrir menu" aria-controls="pp-side" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <div class="pp-breadcrumb"><span>Parceiros</span><i>/</i><b>Visão geral</b></div>
+      <div class="pp-breadcrumb"><span>Parceiros</span><i>/</i><b id="pp-breadcrumb-atual">Visão geral</b></div>
       <div class="pp-top-actions">
         <span class="pp-live"><i></i> Painel ativo</span>
         <button class="pp-btn pp-btn-ghost" id="pp-top-copy" type="button">
@@ -125,6 +125,12 @@
     
 
     <div id="pp-conteudo" hidden>
+
+      <div class="pp-view-head" id="pp-view-head" hidden>
+        <div class="pp-card-eyebrow" id="pp-view-eyebrow">Painel</div>
+        <h1 id="pp-view-title">—</h1>
+        <p id="pp-view-sub">—</p>
+      </div>
 
       <section class="pp-hero pp-reveal" id="inicio" style="--d:0ms">
         <div class="pp-hero-glow" aria-hidden="true"></div>
@@ -253,7 +259,7 @@
 
 <div class="pp-toast" id="pp-toast" role="status" aria-live="polite"></div>
 
-<script src="supabase-client.js"></script>
-<script src="parceiro.js?v=4"></script>
+<script src="/supabase-client.js"></script>
+<script src="/parceiro.js?v=6"></script>
 </body>
 </html>

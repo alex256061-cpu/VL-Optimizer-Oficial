@@ -29,7 +29,6 @@
 
   let dados = null;
   let sessaoAtual = null;
-  let navLockAte = 0;
   let filtro = 'todas';
   let busca = '';
   let carregando = false;
@@ -173,7 +172,7 @@
       $('pp-gate').hidden = true;
       $('pp-app').hidden = false;
       $('pp-conteudo').hidden = false;
-      document.title = 'Painel do parceiro · ' + nome;
+      document.title = 'Painel do parceiro · ' + nome + ' · ' + ROTA_CFG.titulo;
     } catch (e) {
       const msg = String(e && e.message || '');
       const email = sessaoAtual && sessaoAtual.user && sessaoAtual.user.email;
@@ -284,46 +283,44 @@
   const overlay = $('pp-overlay');
   if (overlay) overlay.addEventListener('click', fecharMenu);
 
-  // Navegação: rolagem explícita até a seção. Em telas grandes as seções
-  // podem já estar visíveis, então além de rolar damos um destaque no destino.
-  function irParaSecao(a, ev) {
-    const href = a.getAttribute('href') || '';
-    if (href.charAt(0) !== '#') return;
-    ev.preventDefault();
-    const alvo = document.querySelector(href);
-    if (!alvo) return;
 
-    navLockAte = Date.now() + 1400;
-    document.querySelectorAll('.pp-nav-item').forEach((x) => x.classList.toggle('is-active', x === a));
-    fecharMenu();
-    try { history.replaceState(null, '', href); } catch (e) { }
-    alvo.scrollIntoView({ behavior: timing() ? 'smooth' : 'auto', block: 'start' });
-    alvo.classList.remove('pp-focus');
-    void alvo.offsetWidth;
-    alvo.classList.add('pp-focus');
-    setTimeout(() => alvo.classList.remove('pp-focus'), 1500);
+  // Cada item do menu é uma página real. O Cloudflare serve o mesmo HTML
+  // para /parceiro/* e aqui mostramos só a visão da rota.
+  const ROTAS = {
+    overview: { nav: 'inicio', breadcrumb: 'Visão geral', titulo: 'Visão geral', eyebrow: 'Painel', sub: 'Seu resumo de parceiro, comissão e movimentação.' },
+    vendas: { nav: 'vendas', breadcrumb: 'Minhas vendas', titulo: 'Minhas vendas', eyebrow: 'Movimento', sub: 'Todas as vendas confirmadas pelo seu link, com filtro e busca.' },
+    link: { nav: 'link', breadcrumb: 'Meu link', titulo: 'Meu link', eyebrow: 'Divulgação', sub: 'Seu link exclusivo de indicação, pronto para compartilhar.' },
+    como: { nav: 'como', breadcrumb: 'Como funciona', titulo: 'Como funciona', eyebrow: 'Passo a passo', sub: 'Entenda como a indicação, a venda e a comissão funcionam.' }
+  };
+  function rotaAtual() {
+    const p = location.pathname.replace(/\/+$/, '');
+    if (p.endsWith('/vendas')) return 'vendas';
+    if (p.endsWith('/link')) return 'link';
+    if (p.endsWith('/como-funciona')) return 'como';
+    return 'overview';
   }
-  const linksNav = Array.from(document.querySelectorAll('.pp-nav-item'));
-  linksNav.forEach((a) => a.addEventListener('click', (ev) => irParaSecao(a, ev)));
+  const ROTA_ATUAL = rotaAtual();
+  const ROTA_CFG = ROTAS[ROTA_ATUAL] || ROTAS.overview;
 
-  // Mantém o item do menu sincronizado com a seção visível.
-  if ('IntersectionObserver' in window) {
-    const mapa = new Map();
-    linksNav.forEach((a) => {
-      const alvo = document.querySelector(a.getAttribute('href') || '');
-      if (alvo) mapa.set(alvo, a);
+  function aplicarRota() {
+    document.body.classList.add('pp-view-' + ROTA_ATUAL);
+    document.querySelectorAll('.pp-nav-item').forEach((a) => {
+      a.classList.toggle('is-active', a.dataset.nav === ROTA_CFG.nav);
     });
-    const obs = new IntersectionObserver((entradas) => {
-      if (Date.now() < navLockAte) return;
-      entradas.forEach((e) => {
-        if (!e.isIntersecting) return;
-        const a = mapa.get(e.target);
-        if (!a) return;
-        linksNav.forEach((x) => x.classList.toggle('is-active', x === a));
-      });
-    }, { rootMargin: '-18% 0px -68% 0px', threshold: 0 });
-    mapa.forEach((a, alvo) => obs.observe(alvo));
+    const bc = $('pp-breadcrumb-atual');
+    if (bc) bc.textContent = ROTA_CFG.breadcrumb;
+    const head = $('pp-view-head');
+    if (head) {
+      if (ROTA_ATUAL === 'overview') head.hidden = true;
+      else {
+        head.hidden = false;
+        $('pp-view-eyebrow').textContent = ROTA_CFG.eyebrow;
+        $('pp-view-title').textContent = ROTA_CFG.titulo;
+        $('pp-view-sub').textContent = ROTA_CFG.sub;
+      }
+    }
   }
+  aplicarRota();
 
   // Sombra do topo ao rolar
   const main = document.querySelector('.pp-main');
