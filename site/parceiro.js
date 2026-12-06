@@ -293,6 +293,10 @@
     como: { nav: 'como', breadcrumb: 'Como funciona', titulo: 'Como funciona', eyebrow: 'Passo a passo', sub: 'Entenda como a indicação, a venda e a comissão funcionam.' }
   };
   function rotaAtual() {
+    // Rotas por consulta: /parceiro?pagina=vendas|link|como
+    const pg = new URLSearchParams(location.search).get('pagina');
+    if (pg === 'vendas' || pg === 'link' || pg === 'como') return pg;
+    // Compatibilidade se um dia Cloudflare servir caminhos bonitos.
     const p = location.pathname.replace(/\/+$/, '');
     if (p.endsWith('/vendas')) return 'vendas';
     if (p.endsWith('/link')) return 'link';
