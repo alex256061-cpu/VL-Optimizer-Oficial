@@ -3,222 +3,249 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel do revendedor · VL Optimizer</title>
+<title>Painel do parceiro · VL Optimizer</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<style>
-  body{padding-bottom:50px}
-  .pc-wrap{max-width:1000px;margin:0 auto;padding:34px clamp(16px,4vw,36px) 80px}
-  .pc-topo{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px;flex-wrap:wrap}
-  .pc-voltar{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;font-weight:600;text-decoration:none}
-  .pc-voltar:hover{color:var(--text)}
-  .pc-sair{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:10px;padding:9px 14px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
-  .pc-sair:hover{border-color:var(--line2)}
-  .pc-kicker{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:9px}
-  .pc-kicker i{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
-  h1.pc-title{font-size:clamp(27px,4vw,40px);line-height:1.05;margin:0;letter-spacing:-.03em}
-  .pc-sub{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 0;max-width:650px}
-  .pc-ident{display:flex;align-items:center;gap:13px;margin:24px 0 20px}
-  .pc-avatar{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;font-weight:900;font-size:18px;box-shadow:0 10px 30px rgba(255,31,46,.25)}
-  .pc-ident h2{font-size:18px;margin:0 0 3px;font-weight:800}
-  .pc-ident p{margin:0;color:var(--muted);font-size:12.5px}
-  .pc-link{border:1px solid var(--line);background:linear-gradient(120deg,rgba(255,31,46,.08),rgba(255,255,255,.025));border-radius:16px;padding:16px 18px;margin-bottom:22px}
-  .pc-link label{display:block;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
-  .pc-link-linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .pc-link input{flex:1;min-width:240px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px;font:inherit;font-family:'JetBrains Mono',monospace;font-size:12px}
-  .pc-link button{border:0;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border-radius:9px;padding:11px 16px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
-  .pc-link small{display:block;color:var(--muted2);font-size:11.5px;line-height:1.6;margin-top:9px}
-  .pc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
-  .pc-card{border:1px solid var(--line);border-radius:13px;background:var(--card);padding:14px 15px}
-  .pc-card b{display:block;font-size:20px;line-height:1.2;margin-bottom:5px;font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
-  .pc-card span{font-size:11px;color:var(--muted);font-weight:600}
-  .pc-bloco{border:1px solid var(--line);border-radius:15px;background:var(--card);overflow:hidden}
-  .pc-bloco h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0;padding:15px 17px;border-bottom:1px solid var(--line);color:var(--text)}
-  .pc-tabela{width:100%;border-collapse:collapse;font-size:12.5px}
-  .pc-tabela th{text-align:left;padding:10px 17px;color:var(--muted2);font-size:10px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);font-weight:800}
-  .pc-tabela td{padding:11px 17px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--muted)}
-  .pc-tabela tr:last-child td{border-bottom:0}
-  .pc-tabela .pc-email{color:var(--text);font-weight:600}
-  .pc-tabela .pc-num{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text);white-space:nowrap}
-  .pc-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;padding:4px 8px;border-radius:999px;white-space:nowrap}
-  .pc-tag.pago{background:rgba(61,220,130,.1);border:1px solid rgba(61,220,130,.35);color:#7ee6a8}
-  .pc-tag.pendente{background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.35);color:#ffb547}
-  .pc-vazio{padding:30px 17px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
-  .pc-erro{display:none;max-width:650px;margin:40px auto;border:1px solid rgba(255,90,100,.3);background:rgba(255,31,46,.06);border-radius:14px;padding:22px;font-size:13.5px;line-height:1.7;color:var(--muted)}
-  .pc-erro b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
-  .pc-erro a{color:var(--red3);font-weight:700}
-  .pc-carregando{display:flex;align-items:center;justify-content:center;gap:10px;min-height:55vh;color:var(--muted);font-size:13px}
-  .pc-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:var(--red);animation:pcspin .8s linear infinite}
-  @keyframes pcspin{to{transform:rotate(360deg)}}
-  @media(max-width:720px){.pc-cards{grid-template-columns:1fr 1fr}.pc-bloco{overflow-x:auto}.pc-tabela{min-width:560px}}
-  @media(max-width:480px){.pc-cards{grid-template-columns:1fr 1fr}.pc-link input{min-width:0}}
-</style>
+<link rel="stylesheet" href="parceiro.css?v=2">
 </head>
-<body>
+<body class="pp">
 
-<div class="pc-wrap">
-  <div class="pc-topo">
-    <a class="pc-voltar" href="/">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-      Voltar ao site
-    </a>
-    <button class="pc-sair" id="pc-sair" type="button">Sair</button>
-  </div>
-
-  <div class="pc-kicker"><i></i> VL Optimizer · Parceiro</div>
-  <h1 class="pc-title">Painel do revendedor</h1>
-  <p class="pc-sub">Acompanhe suas indicações, vendas e comissões. Compartilhe seu link e receba por cada venda confirmada.</p>
-
-  <div class="pc-ident" id="pc-ident" style="display:none">
-    <div class="pc-avatar" id="pc-avatar">V</div>
-    <div><h2 id="pc-nome">—</h2><p id="pc-email">—</p></div>
-  </div>
-
-  <div class="pc-carregando" id="pc-carregando"><span class="pc-spin"></span> Carregando seu painel...</div>
-
-  <div class="pc-erro" id="pc-erro">
-    <b id="pc-erro-titulo">Não foi possível abrir o painel</b>
-    <span id="pc-erro-texto"></span><br>
-    <a href="/conta">Ir para minha conta</a>
-  </div>
-
-  <div id="pc-conteudo" style="display:none">
-    <div class="pc-link">
-      <label>Seu link de indicação</label>
-      <div class="pc-link-linha">
-        <input id="pc-link" readonly>
-        <button id="pc-copiar" type="button">Copiar link</button>
-      </div>
-      <small>Quem comprar por este link fica atribuído a você automaticamente.</small>
-    </div>
-
-    <div class="pc-cards">
-      <div class="pc-card"><b id="pc-vendas">—</b><span>Vendas indicadas</span></div>
-      <div class="pc-card"><b id="pc-vendido">—</b><span>Total vendido</span></div>
-      <div class="pc-card"><b id="pc-pendente">—</b><span>A receber</span></div>
-      <div class="pc-card"><b id="pc-pago">—</b><span>Já pago</span></div>
-    </div>
-
-    <div class="pc-bloco">
-      <h2>Suas vendas</h2>
-      <table class="pc-tabela">
-        <thead><tr><th>Data</th><th>Cliente</th><th>Plano</th><th>Valor</th><th>Comissão</th><th>Status</th></tr></thead>
-        <tbody id="pc-vendas-lista"></tbody>
-      </table>
-    </div>
-  </div>
+<div class="pp-bg" aria-hidden="true">
+  <span class="pp-orb pp-orb-a"></span>
+  <span class="pp-orb pp-orb-b"></span>
+  <span class="pp-grid"></span>
 </div>
 
+<div class="pp-overlay" id="pp-overlay" aria-hidden="true"></div>
+
+<div class="pp-app">
+
+  <aside class="pp-side" id="pp-side">
+    <a class="pp-brand" href="/" aria-label="VL Optimizer">
+      <img src="assets/icon.png" alt="">
+      <span><b>VL <em>Optimizer</em></b><small>Painel do parceiro</small></span>
+    </a>
+
+    <div class="pp-side-label">Navegação</div>
+    <nav class="pp-nav" aria-label="Menu do parceiro">
+      <a href="#inicio" class="pp-nav-item is-active" data-nav="inicio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+        Visão geral
+      </a>
+      <a href="#vendas" class="pp-nav-item" data-nav="vendas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Minhas vendas
+      </a>
+      <a href="#link" class="pp-nav-item" data-nav="link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l1.5-1.5a5 5 0 0 0-7-7L10.5 6.5"/><path d="M14 11a5 5 0 0 0-7.5-.5L5 12a5 5 0 0 0 7 7l1.5-1.5"/></svg>
+        Meu link
+      </a>
+      <a href="#como" class="pp-nav-item" data-nav="como">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 1 1 5.8 1c-.6 1.2-2.9 1.6-2.9 3M12 17h.01"/></svg>
+        Como funciona
+      </a>
+    </nav>
+
+    <div class="pp-side-label">Seu acordo</div>
+    <div class="pp-agreement">
+      <div class="pp-agreement-top">
+        <span>Comissão por venda</span>
+        <b id="pp-side-pct">—</b>
+      </div>
+      <div class="pp-agreement-bar" aria-hidden="true"><i id="pp-side-bar"></i></div>
+      <p>Calculada sobre o valor pago pelo cliente.</p>
+    </div>
+
+    <div class="pp-side-bottom">
+      <div class="pp-user">
+        <span class="pp-avatar" id="pp-avatar">V</span>
+        <div class="pp-user-txt">
+          <b id="pp-side-nome">—</b>
+          <small id="pp-side-email">—</small>
+        </div>
+        <button class="pp-icon-btn" id="pp-sair" type="button" title="Sair da conta" aria-label="Sair da conta">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+      <div class="pp-support">
+        <span>Precisa de ajuda?</span>
+        <a href="https://discord.gg/k8F3mvxam" target="_blank" rel="noopener">Falar no Discord</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="pp-main">
+
+    <header class="pp-topbar">
+      <button class="pp-menu-btn" id="pp-menu" type="button" aria-label="Abrir menu" aria-controls="pp-side" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="pp-breadcrumb"><span>Parceiros</span><i>/</i><b>Visão geral</b></div>
+      <div class="pp-top-actions">
+        <span class="pp-live"><i></i> Painel ativo</span>
+        <button class="pp-btn pp-btn-ghost" id="pp-top-copy" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar link
+        </button>
+      </div>
+    </header>
+
+    <div class="pp-skeleton" id="pp-carregando" aria-live="polite">
+      <div class="pp-sk-hero pp-sk"></div>
+      <div class="pp-sk-kpis">
+        <span class="pp-sk"></span><span class="pp-sk"></span><span class="pp-sk"></span><span class="pp-sk"></span>
+      </div>
+      <div class="pp-sk-main">
+        <span class="pp-sk"></span><span class="pp-sk"></span>
+      </div>
+    </div>
+
+    <section class="pp-error" id="pp-erro" hidden>
+      <div class="pp-error-ic">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 0 0 1.7 3h16.6A2 2 0 0 0 22 18L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      </div>
+      <h2 id="pp-erro-titulo">Não consegui abrir seu painel</h2>
+      <p id="pp-erro-texto">Tente de novo em instantes.</p>
+      <div class="pp-error-actions">
+        <button class="pp-btn pp-btn-primary" id="pp-retry" type="button">Tentar de novo</button>
+        <a class="pp-btn pp-btn-ghost" href="/conta">Minha conta</a>
+      </div>
+    </section>
+
+    <div id="pp-conteudo" hidden>
+
+      <section class="pp-hero pp-reveal" id="inicio" style="--d:0ms">
+        <div class="pp-hero-glow" aria-hidden="true"></div>
+        <div class="pp-hero-main">
+          <div class="pp-hero-eyebrow"><span class="pp-dot"></span> Programa de parceiros</div>
+          <h1 id="pp-saudacao">Bem-vindo, <span id="pp-nome">—</span></h1>
+          <p id="pp-sub">Seu link está trabalhando por você. Acompanhe suas vendas e comissões em tempo real.</p>
+          <div class="pp-hero-pills">
+            <span class="pp-pill pp-pill-soft"><i class="pp-pill-dot"></i> <b id="pp-status-txt">Tudo em dia</b></span>
+            <span class="pp-pill">Código <b id="pp-codigo">—</b></span>
+          </div>
+        </div>
+        <div class="pp-hero-side">
+          <div class="pp-linkbox">
+            <div class="pp-linkbox-top"><span>Seu link de indicação</span><span class="pp-chip">pronto para compartilhar</span></div>
+            <div class="pp-linkbox-input">
+              <input id="pp-link" readonly aria-label="Seu link de indicação">
+              <button class="pp-btn pp-btn-primary" id="pp-copiar" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                Copiar
+              </button>
+            </div>
+            <small>Quem comprar por este link fica atribuído a você automaticamente.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="pp-kpis" aria-label="Resumo do parceiro">
+        <article class="pp-kpi pp-reveal" style="--d:60ms">
+          <div class="pp-kpi-top"><span class="pp-kpi-ic red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 10.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg></span><span class="pp-kpi-label">Vendas indicadas</span></div>
+          <b class="pp-kpi-value" id="pp-vendas">—</b>
+          <span class="pp-kpi-foot" id="pp-vendas-foot">vendas confirmadas</span>
+          <div class="pp-kpi-line"></div>
+        </article>
+        <article class="pp-kpi pp-reveal" style="--d:120ms">
+          <div class="pp-kpi-top"><span class="pp-kpi-ic blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-3 3 2 4-5"/></svg></span><span class="pp-kpi-label">Total vendido</span></div>
+          <b class="pp-kpi-value" id="pp-vendido">—</b>
+          <span class="pp-kpi-foot">faturamento gerado</span>
+          <div class="pp-kpi-line blue"></div>
+        </article>
+        <article class="pp-kpi pp-reveal" style="--d:180ms">
+          <div class="pp-kpi-top"><span class="pp-kpi-ic amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><span class="pp-kpi-label">A receber</span></div>
+          <b class="pp-kpi-value" id="pp-pendente">—</b>
+          <span class="pp-kpi-foot">comissão pendente</span>
+          <div class="pp-kpi-line amber"></div>
+        </article>
+        <article class="pp-kpi pp-reveal" style="--d:240ms">
+          <div class="pp-kpi-top"><span class="pp-kpi-ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span><span class="pp-kpi-label">Já pago</span></div>
+          <b class="pp-kpi-value" id="pp-pago">—</b>
+          <span class="pp-kpi-foot">comissão quitada</span>
+          <div class="pp-kpi-line green"></div>
+        </article>
+      </section>
+
+      <div class="pp-columns">
+        <section class="pp-card pp-sales pp-reveal" id="vendas" style="--d:280ms">
+          <header class="pp-card-head">
+            <div><div class="pp-card-eyebrow">Movimento</div><h2>Minhas vendas</h2></div>
+            <div class="pp-sales-count" id="pp-vendas-count">—</div>
+          </header>
+          <div class="pp-toolbar">
+            <div class="pp-filters" role="tablist" aria-label="Filtrar vendas">
+              <button class="pp-filter is-on" type="button" data-filter="todas" role="tab" aria-selected="true">Todas</button>
+              <button class="pp-filter" type="button" data-filter="pendentes" role="tab" aria-selected="false">Pendentes</button>
+              <button class="pp-filter" type="button" data-filter="pagas" role="tab" aria-selected="false">Pagas</button>
+            </div>
+            <label class="pp-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>
+              <input id="pp-busca" type="search" placeholder="Buscar cliente ou plano" aria-label="Buscar venda">
+            </label>
+          </div>
+          <div class="pp-table-wrap">
+            <table class="pp-table">
+              <thead><tr><th>Cliente</th><th>Data</th><th>Plano</th><th>Venda</th><th>Comissão</th><th>Status</th></tr></thead>
+              <tbody id="pp-vendas-lista"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="pp-sidecol">
+          <section class="pp-card pp-commission pp-reveal" style="--d:320ms">
+            <div class="pp-card-eyebrow">Seu acordo</div>
+            <div class="pp-commission-head"><h2>Sua comissão</h2><span id="pp-commission-pill" class="pp-percent">—</span></div>
+            <div class="pp-ring-wrap">
+              <div class="pp-ring" id="pp-ring"><div class="pp-ring-inner"><b id="pp-ring-pct">—</b><small>por venda</small></div></div>
+            </div>
+            <div class="pp-commission-rows">
+              <div><span>Comissão acumulada</span><b id="pp-commission-total">—</b></div>
+              <div><span>Disponível para pagamento</span><b class="amber" id="pp-commission-pending">—</b></div>
+            </div>
+            <p class="pp-note">O pagamento é combinado com o administrador. O valor pendente é atualizado a cada venda confirmada.</p>
+          </section>
+
+          <section class="pp-card pp-linkcard pp-reveal" id="link" style="--d:360ms">
+            <div class="pp-card-eyebrow">Divulgação</div>
+            <h2>Seu link</h2>
+            <p>Compartilhe na sua comunidade, WhatsApp, Discord ou redes sociais.</p>
+            <div class="pp-mini-link">
+              <input id="pp-link-2" readonly aria-label="Seu link para compartilhar">
+              <button class="pp-icon-btn pp-copy-btn" id="pp-copiar-2" type="button" aria-label="Copiar link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+            <div class="pp-mini-hint"><span class="pp-live small"><i></i> Link ativo</span><span>Divulgue com responsabilidade</span></div>
+          </section>
+
+          <section class="pp-card pp-how pp-reveal" id="como" style="--d:400ms">
+            <div class="pp-card-eyebrow">Passo a passo</div>
+            <h2>Como funciona</h2>
+            <ol>
+              <li><span>1</span><div><b>Compartilhe</b><small>Envie seu link para clientes.</small></div></li>
+              <li><span>2</span><div><b>O cliente compra</b><small>O sistema registra a indicação.</small></div></li>
+              <li><span>3</span><div><b>Você recebe</b><small>A comissão aparece como pendente.</small></div></li>
+            </ol>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="pp-foot">
+        <span>VL Optimizer · Programa de parceiros</span>
+        <span>Comissão calculada sobre o valor pago. Vendas reembolsadas não geram comissão.</span>
+      </footer>
+    </div>
+  </main>
+</div>
+
+<div class="pp-toast" id="pp-toast" role="status" aria-live="polite"></div>
+
 <script src="supabase-client.js"></script>
-<script>
-(function () {
-  const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const brl = (n) => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
-  const data = (iso) => {
-    if (!iso) return '—';
-    try {
-      const d = new Date(iso);
-      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) + ' ' +
-        d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    } catch (e) { return '—'; }
-  };
-  const plano = (p) => /vital/i.test(String(p || '')) ? 'Vitalício' : 'Mensal';
-
-  async function sessao() {
-    const s = await SUPABASE.sessaoValida();
-    if (!s) { location.href = '/entrar?voltar=/parceiro'; return null; }
-    return s;
-  }
-
-  async function rpc() {
-    const s = await sessao();
-    if (!s) throw new Error('sem sessao');
-    const r = await fetch(SUPABASE.URL + '/rest/v1/rpc/revendedor_painel', {
-      method: 'POST',
-      headers: {
-        apikey: SUPABASE.KEY,
-        Authorization: 'Bearer ' + s.access_token,
-        'Content-Type': 'application/json',
-      },
-      body: '{}',
-    });
-    const txt = await r.text();
-    let j = null;
-    try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = { raw: txt }; }
-    if (!r.ok) throw new Error((j && (j.message || j.erro)) || 'sem acesso de revendedor');
-    return j;
-  }
-
-  async function sair() {
-    try { await SUPABASE.sair(); } catch (e) { }
-    location.href = '/';
-  }
-
-  (async () => {
-    $('pc-sair').onclick = sair;
-    try {
-      const s = await sessao();
-      if (!s) return;
-      const d = await rpc();
-      if (!d || !d.ok || !d.revendedor) throw new Error('sem acesso de revendedor');
-
-      const r = d.revendedor;
-      $('pc-ident').style.display = 'flex';
-      $('pc-nome').textContent = r.nome || r.codigo;
-      $('pc-email').textContent = r.email || '';
-      $('pc-avatar').textContent = String(r.nome || r.codigo || 'V').charAt(0).toUpperCase();
-      $('pc-link').value = location.origin + '/r/' + encodeURIComponent(r.codigo);
-
-      const resumo = d.resumo || {};
-      $('pc-vendas').textContent = resumo.vendas ?? 0;
-      $('pc-vendido').textContent = brl(resumo.total_vendido);
-      $('pc-pendente').textContent = brl(resumo.comissao_pendente);
-      $('pc-pago').textContent = brl(resumo.comissao_paga);
-
-      const lista = Array.isArray(d.vendas) ? d.vendas : [];
-      const tb = $('pc-vendas-lista');
-      if (!lista.length) {
-        tb.innerHTML = '<tr><td colspan="6"><div class="pc-vazio">Nenhuma venda pelo seu link ainda.<br>Compartilhe o link e acompanhe aqui.</div></td></tr>';
-      } else {
-        tb.innerHTML = lista.map((v) => '<tr>' +
-          '<td>' + data(v.criado_em) + '</td>' +
-          '<td class="pc-email">' + esc(v.cliente || '***') + '</td>' +
-          '<td>' + plano(v.plano) + '</td>' +
-          '<td class="pc-num">' + brl(v.valor) + '</td>' +
-          '<td class="pc-num">' + brl(v.comissao_valor) + '</td>' +
-          '<td>' + (v.comissao_paga
-            ? '<span class="pc-tag pago">Pago</span>'
-            : '<span class="pc-tag pendente">Pendente</span>') + '</td>' +
-          '</tr>').join('');
-      }
-
-      $('pc-copiar').onclick = async () => {
-        const b = $('pc-copiar');
-        try { await navigator.clipboard.writeText($('pc-link').value); b.textContent = 'Copiado!'; }
-        catch (e) { b.textContent = 'Copie manualmente'; }
-        setTimeout(() => { b.textContent = 'Copiar link'; }, 1800);
-      };
-
-      $('pc-carregando').remove();
-      $('pc-conteudo').style.display = '';
-    } catch (e) {
-      $('pc-carregando').remove();
-      $('pc-erro').style.display = 'block';
-      const msg = String(e && e.message || '');
-      if (/sem acesso de revendedor/i.test(msg)) {
-        $('pc-erro-titulo').textContent = 'Conta não vinculada';
-        $('pc-erro-texto').textContent = 'Esta conta não está cadastrada como revendedor. Fale com o administrador para liberar seu acesso.';
-      } else {
-        $('pc-erro-texto').textContent = 'Não consegui carregar os dados agora. Tente de novo em instantes.';
-      }
-    }
-  })();
-})();
-</script>
+<script src="parceiro.js?v=2"></script>
 </body>
 </html>

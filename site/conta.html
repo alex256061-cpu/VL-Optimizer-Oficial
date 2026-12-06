@@ -54,6 +54,14 @@
       <p style="font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.6" id="pcs-nota"></p>
     </div>
 
+    <div class="conta-card" id="card-parceiro" style="display:none">
+      <h2>Programa de parceiros</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 16px">Sua conta está vinculada como parceiro. Acompanhe seu link, vendas e comissões no painel exclusivo.</p>
+      <div class="conta-acoes">
+        <a class="btn btn-primary" href="/parceiro">Abrir painel de parceiro</a>
+      </div>
+    </div>
+
     <div class="conta-card">
       <h2>Conta</h2>
       <div class="conta-acoes">
@@ -128,6 +136,29 @@ function data(iso) {
     ul.innerHTML = '<li style="opacity:.6"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><div>Nenhum PC vinculado ainda. Abra o aplicativo e entre com esta conta.</div></li>';
     $('pcs-nota').textContent = '';
   }
+
+  // Se esta conta estiver vinculada como parceiro, mostra o atalho do painel.
+  // A RPC não recebe código/e-mail: ela decide pelo auth.uid() do login.
+  try {
+    const s = await SUPABASE.sessaoValida();
+    if (s) {
+      const r = await fetch(SUPABASE.URL + '/rest/v1/rpc/revendedor_painel', {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE.KEY,
+          Authorization: 'Bearer ' + s.access_token,
+          'Content-Type': 'application/json',
+        },
+        body: '{}',
+      });
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.ok && j.revendedor) {
+          $('card-parceiro').style.display = '';
+        }
+      }
+    }
+  } catch (e) { }
 
   $('btn-sair').onclick = () => {
     SUPABASE.sair();
