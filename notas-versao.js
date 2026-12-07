@@ -10,6 +10,14 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.111': {
+    novo: [
+      'Aba Gamer: mira na tela com 24 modelos, cor, tamanho, perfis e atalho; cores do jogo pela NVIDIA/AMD/Windows; treino de mira (Flick, Tracking e Reacao); atalho para o FiveM com servidores favoritos.',
+      'Velocidade do ponteiro do Windows na pagina Mouse e teclado, com 1:1 no 10 e botao Voltar.',
+    ],
+  },
+
+
   '1.4.110': {
     corrigido: [
       'Meus jogos agora detecta o Roblox instalado, inclusive pelo Bloxstrap, usando os mesmos caminhos e o mesmo RobloxPlayerBeta.exe que o GDZ procura.',

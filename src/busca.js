@@ -17,6 +17,11 @@
   // Páginas do app fora do catálogo de otimizações.
   const APP_PAGES = [
     { page: 'jogos', where: 'Jogos', title: 'Meus jogos', desc: 'Seus jogos instalados, com ajustes e limpeza de cache para cada um.', syn: 'fivem gta cache limpar steam epic' },
+    { page: 'gamer', where: 'Jogos', title: 'Mira na tela', desc: 'Mira por cima do jogo, com 24 modelos, cor, tamanho, perfis e atalho.', syn: 'crosshair mira externa overlay ponto cruz' },
+    { page: 'gamer', where: 'Jogos', title: 'Tela do jogo', desc: 'Cores mais vivas, escuro mais claro e temperatura só com o jogo na frente.', syn: 'vibrance digital vibrance saturacao gamma temperatura' },
+    { page: 'gamer', where: 'Jogos', title: 'Treino de mira', desc: 'Flick, tracking e tempo de reação, com recorde e histórico.', syn: 'aim trainer aimlab flick tracking reacao reflexo' },
+    { page: 'gamer', where: 'Jogos', title: 'Jogar FiveM', desc: 'Abre o FiveM com o modo automático e entra direto nos servidores favoritos.', syn: 'fivem gta rp servidor cidade connect cfx' },
+    { page: 'inputlag', where: 'Otimizar', title: 'Velocidade do ponteiro', desc: 'A velocidade do mouse do Windows, de 1 a 20 (10 = 1:1), com Voltar.', syn: 'sensi sensibilidade ponteiro cursor mouse speed 6/11 dpi' },
     { page: 'jogos', open: 'gta', where: 'Jogos', title: 'GTA RP (FiveM): gráficos e FPS', desc: 'Gráficos do GTA, Frame Scaling e tela sem bordas, direto no arquivo do FiveM e com backup.', syn: 'fivem gta rp gta v gta5 frame scaling msaa grama sombras sem bordas' },
     { page: 'opti', where: 'Jogos', title: 'DLSS / FSR', desc: 'Troque o upscaler dos jogos com o OptiScaler. Instala com backup e remove com um clique.', syn: 'optiscaler upscaler xess fsr dlss fivem' },
     { page: 'scaling', where: 'Jogos', title: 'VL Scaling', desc: 'Frame Generation e upscaling em qualquer jogo, numa janela própria.', syn: 'frame generation fg lossless scaling upscaling' },

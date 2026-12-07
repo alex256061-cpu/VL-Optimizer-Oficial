@@ -1065,6 +1065,8 @@
 
   <link rel="stylesheet" href="fps.css">
 
+  <link rel="stylesheet" href="gamer.css">
+
   <link rel="stylesheet" href="opti.css">
 
   <link rel="stylesheet" href="pcinfo.css">
@@ -1220,6 +1222,14 @@
         <span class="nav-icon icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="12" rx="3" stroke="#ff6b74" stroke-width="1.8"/><path d="M6 12h4m-2-2v4" stroke="#ff6b74" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="11" r="1" fill="#ff6b74"/><circle cx="15" cy="13" r="1" fill="#ff6b74"/></svg></span>
 
         Meus jogos
+
+      </div>
+
+      <div class="nav-item" onclick="go('gamer',this)">
+
+        <span class="nav-icon icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff6b74" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.2" fill="#ff6b74" stroke="none"/></svg></span>
+
+        Gamer
 
       </div>
 
@@ -1544,6 +1554,16 @@
         <div class="games-note">"Aplicar perfil" ativa o plano de energia, o Modo de Jogo e desliga a gravação em segundo plano. Vale para o Windows todo e não altera arquivos do jogo.</div>
 
       </div>
+
+    </div>
+
+    <!-- ═══ GAMER: mira na tela, cores do jogo, Jogar FiveM e treino de mira (gamer.js e aim.js) ═══ -->
+
+    <div id="pg-gamer" class="page">
+
+      <div class="topbar"><div><div class="topbar-title">Gamer</div><div class="topbar-sub">Mira na tela, cores mais vivas no jogo, treino de mira e atalho para o FiveM. Nada entra no jogo: seguro com anti-cheat.</div></div></div>
+
+      <div class="content" id="gm-root"></div>
 
     </div>
 
@@ -2456,6 +2476,38 @@
         </div>
 
         <div id="opt-inputlag"></div>
+
+        <!-- Velocidade do ponteiro do Windows (sensi.js) -->
+
+        <div class="sec-hdr">Velocidade do ponteiro</div>
+
+        <div class="fpm-card sensi-card">
+
+          <div class="fpm-card-hdr"><div><div class="fpm-title">Velocidade do ponteiro do Windows</div>
+
+            <div class="fpm-sub">A régua do Painel de Controle, de 1 a 20. No 10 o cursor anda exatamente o que o mouse mede (1:1).</div></div>
+
+            <div class="sensi-val" id="sensi-val"><span>lendo…</span></div></div>
+
+          <input type="range" id="sensi-r" min="1" max="20" step="1" aria-label="Velocidade do ponteiro" disabled>
+
+          <div class="sensi-scale"><span>1 · lento</span><span>10 · 1:1</span><span>20 · rápido</span></div>
+
+          <div class="sensi-act">
+
+            <button class="fpm-btn ghost" id="sensi-10" disabled>Usar 10 (1:1)</button>
+
+            <button class="fpm-btn ghost" id="sensi-back" hidden>Voltar</button>
+
+            <span class="sensi-msg" id="sensi-msg"></span>
+
+          </div>
+
+          <div class="fpm-note">Acima de 10 o Windows pula pixels e abaixo de 10 ele perde movimento: para mirar, o ideal é deixar no 10 e ajustar o DPI no software do mouse. No <b>GTA e no FiveM com o método de entrada Raw Input</b> (o padrão), o jogo lê o mouse direto e ignora esta régua: lá a sensibilidade fica no menu do jogo.</div>
+
+        </div>
+
+        <div class="sec-hdr">Testar o mouse</div>
 
         <div class="sec-hdr">Testar o mouse</div>
 
@@ -5258,6 +5310,14 @@
 <script src="busca.js"></script>
 
 <script src="mouse-test.js"></script>
+
+<script src="sensi.js"></script>
+
+<script src="crosshair-draw.js"></script>
+
+<script src="aim.js"></script>
+
+<script src="gamer.js"></script>
 
 <script src="plano.js"></script>
 

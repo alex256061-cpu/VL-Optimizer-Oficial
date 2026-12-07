@@ -23,8 +23,10 @@ const INVOKE = [
   'gdz-scaling-get-res', 'gdz-scaling-apply', 'gdz-scaling-revert',
   'gdz-scaling-caps', 'gdz-scaling-status', 'gdz-scaling-artifacts',
   'admin-status', 'elevate-now',
+  'gamer-status', 'gamer-crosshair-set', 'gamer-vibrance-set', 'gamer-vibrance-preview', 'gamer-servers-set', 'gamer-play',
+  'mouse-speed-get', 'mouse-speed-set',
 ];
-const ON = ['fps-update', 'overlay-update', 'entitlement-update', 'update-status', 'fps-hotkey'];
+const ON = ['fps-update', 'overlay-update', 'crosshair-update', 'entitlement-update', 'update-status', 'fps-hotkey'];
 
 contextBridge.exposeInMainWorld('electron', {
   send(channel, ...args) {

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+  <title>VL Mira</title>
+  <style>
+    /* Janela transparente que não recebe clique (setIgnoreMouseEvents no main.js). */
+    html, body { margin: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <script src="crosshair-draw.js"></script>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let last = null;
+
+    // O canvas trabalha em pixels físicos: a espessura 1 é 1 pixel do monitor.
+    function render() {
+      if (!last || !window.VLCrosshair) return;
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.round(window.innerWidth * dpr), H = Math.round(window.innerHeight * dpr);
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W; canvas.height = H;
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+      }
+      ctx.clearRect(0, 0, W, H);
+      // Centro exato do monitor (o main.js calcula em pixels físicos); sem ele, o meio da janela.
+      const c = last.cfg, ctr = last.center || { x: Math.floor(W / 2), y: Math.floor(H / 2) };
+      canvas.style.opacity = String(Math.max(0.2, Math.min(1, (c.opacity || 100) / 100)));
+      VLCrosshair.draw(ctx, c, ctr.x + (c.offX || 0), ctr.y + (c.offY || 0), 1);
+    }
+
+    if (window.electron && window.electron.on) window.electron.on('crosshair-update', (d) => { if (d && d.cfg) { last = d; render(); } });
+    window.addEventListener('resize', render);
+  </script>
+</body>
+</html>

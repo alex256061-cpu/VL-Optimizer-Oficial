@@ -42,7 +42,7 @@
   };
   const PAGE_NAME = {
     desempenho: 'Desempenho', inputlag: 'Mouse e teclado', memoria: 'Memória', limpeza: 'Limpeza', programas: 'Programas', live: 'Internet e live',
-    tweaks: 'Windows', opti: 'GTA RP e DLSS/FSR', scaling: 'VL Scaling',
+    tweaks: 'Windows', opti: 'GTA RP e DLSS/FSR', scaling: 'VL Scaling', gamer: 'Gamer',
   };
   const DAY = 86400000;
   let user = null;

@@ -36,6 +36,7 @@ const os = require('os');
 const core = require('./engine');
 const ex = require('./engine-extras');
 const feat = require('./features');
+const gamer = require('./gamer-main');
 const elev = require('./elevacao');
 const updater = require('./updater');
 // Travas de navegação e permissões (arquivo testável fora do Electron).
@@ -214,6 +215,7 @@ async function syncPlan() {
     // podem continuar com a ficha velha.
     _planoCache = { valor: null, quando: 0 };
     try { conta.invalidarLicencaAssinada(); } catch (e) { }
+    try { gamer.setAllowed(!!(agora && Array.isArray(agora.features) && agora.features.includes('*'))); } catch (e) { }
     // Se o plano virou pago com o app já aberto, liga o modo automático/limpeza
     // agendada que estavam persistidos; o boot só roda isso para quem já era pago.
     if (agora.plan === 'pro') {
@@ -548,6 +550,8 @@ function createWindow() {
   });
 }
 
+let gamerGamesCache = [];
+
 // ── Overlay de FPS ──
 function ensureOverlay() {
   if (overlayWin) return overlayWin;
@@ -723,6 +727,9 @@ const CANAL_FEATURE = {
   'ls-stop': 'scaling',
   // Matar processo é ação da página ao vivo (paga); get-processes é só leitura.
   'kill-process': 'otimizar',
+  // Velocidade do ponteiro fica na página Mouse e teclado (paga).
+  'mouse-speed-get': 'otimizar',
+  'mouse-speed-set': 'otimizar',
 };
 
 const MSG_PLANO = 'Isso faz parte do plano pago. Abra "Sobre" e clique em "Ver os planos".';
@@ -774,6 +781,9 @@ function temFeature(perfil, feat) {
 async function iniciarAutomacoesComPlano() {
   let p = null;
   try { p = await planoAtual(); } catch (e) { p = null; }
+  // Gamer (mira/cores/treino) é liberado só para plano com todos os recursos ("*"),
+  // igual ao gamerAllowed() do GDZ.
+  try { gamer.setAllowed(!!p && temFeature(p, '*')); } catch (e) { }
   if (!p || !temFeature(p, 'otimizar')) return;
   feat.autoStart();
   feat.ramStart();
@@ -833,6 +843,7 @@ async function sessaoAtiva() {
 
 function esquecerSessao() {
   _sessaoCache = { valor: null, quando: 0 };
+  try { gamer.setAllowed(false); } catch (e) { }
   // Plano do usuário anterior não vale como "antes" para o próximo login.
   try { planUltimoVisto = null; } catch (e) { }
   // A ficha do plano mudou de conta: o cache de permissão também precisa cair.
@@ -1172,9 +1183,36 @@ H('apps-exists', (a) => ex.appsExists(a.key));
 H('apps-leftovers', (a) => ex.appsLeftovers(a));
 H('apps-remove-leftovers', (a) => ex.appsRemoveLeftovers(a));
 
-H('games-scan', async () => { const r = await ex.gamesScan(); const a = feat.autoState(); return { ...r, autoMode: a.on, autoGame: a.game }; });
-H('games-status', async () => { const r = await ex.gamesStatus(); const a = feat.autoState(); return { ...r, autoMode: a.on, autoGame: a.game }; });
+H('games-scan', async () => {
+  const r = await ex.gamesScan();
+  gamerGamesCache = Array.isArray(r.games) ? r.games : [];
+  try { gamer.refreshGames(); } catch (e) { }
+  const a = feat.autoState(); return { ...r, autoMode: a.on, autoGame: a.game };
+});
+H('games-status', async () => {
+  const r = await ex.gamesStatus();
+  gamerGamesCache = Array.isArray(r.games) ? r.games : [];
+  try { gamer.refreshGames(); } catch (e) { }
+  const a = feat.autoState(); return { ...r, autoMode: a.on, autoGame: a.game };
+});
 H('set-auto-mode', ({ on }) => feat.autoSet(on));
+
+gamer.init({
+  H,
+  games: () => gamerGamesCache,
+  autoOn: () => !!(feat.autoState && feat.autoState().on),
+  autoSet: (on) => feat.autoSet(on),
+  logado: () => { try { return !!conta.usuario(); } catch (e) { return false; } },
+  ensureGames: async () => { try { const r = await ex.gamesScan(); gamerGamesCache = Array.isArray(r.games) ? r.games : []; } catch (e) { } },
+  gpuKind: () => {
+    try {
+      const win = process.env.WINDIR || 'C:\\Windows';
+      if (fs.existsSync(path.join(win, 'System32', 'nvapi64.dll'))) return 'nv';
+      if (fs.existsSync(path.join(win, 'System32', 'atiadlxx.dll'))) return 'amd';
+    } catch (e) { }
+    return 'win';
+  },
+});
 H('game-clean', (a) => ex.gameClean(a));
 H('shader-clean', () => ex.shaderClean());
 H('fivem-gfx-status', () => ex.fivemGfxStatus());
