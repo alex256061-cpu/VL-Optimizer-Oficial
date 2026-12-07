@@ -10,6 +10,14 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.110': {
+    corrigido: [
+      'Meus jogos agora detecta o Roblox instalado, inclusive pelo Bloxstrap, usando os mesmos caminhos e o mesmo RobloxPlayerBeta.exe que o GDZ procura.',
+      'Antes o scan so lia Steam, Epic, Riot e FiveM; por isso o Roblox nao aparecia na lista.',
+    ],
+  },
+
+
   '1.4.109': {
     corrigido: [
       'Blip de rede nao apaga mais o cache da licenca paga: o syncPlan so invalida depois de uma resposta confirmada do servidor.',

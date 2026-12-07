@@ -1094,6 +1094,97 @@ async function gameCover(g, scan) {
 }
 ex.gameCover = gameCover;
 
+// ───────────── CATÁLOGO FIXO DE JOGOS (regra do GDZ) ─────────────
+// O GDZ não depende só de Steam/Epic/Riot: ele tem uma lista fixa com
+// paths + glob de exe. Para Roblox:
+//   paths: %LOCALAPPDATA%\Roblox\Versions,
+//          %ProgramFiles%\Roblox\Versions,
+//          %ProgramFiles(x86)%\Roblox\Versions,
+//          %LOCALAPPDATA%\Bloxstrap\Versions
+//   exe:  *\RobloxPlayerBeta.exe
+//   proc: RobloxPlayerBeta.exe
+// O PowerShell do GDZ expande as variáveis e usa Get-ChildItem no glob.
+// Aqui fazemos o mesmo com fs, com limite de profundidade.
+const STATIC_PATH_GAMES = [
+  {
+    id: 'roblox', name: 'Roblox', opt: 'Roblox', store: 'roblox',
+    paths: [
+      '%LOCALAPPDATA%\\Roblox\\Versions',
+      '%ProgramFiles%\\Roblox\\Versions',
+      '%ProgramFiles(x86)%\\Roblox\\Versions',
+      '%LOCALAPPDATA%\\Bloxstrap\\Versions',
+    ],
+    exe: ['*\\RobloxPlayerBeta.exe'],
+    proc: ['RobloxPlayerBeta.exe'],
+    gpu: true, canClean: false,
+  },
+];
+
+function expandEnvPath(valor) {
+  return String(valor || '').replace(/%([^%]+)%/g, (m, nome) => {
+    const chave = Object.keys(process.env).find((k) => k.toLowerCase() === String(nome).toLowerCase());
+    return chave ? process.env[chave] : m;
+  });
+}
+
+function patternExe(valor) {
+  const escapado = String(valor).replace(/[.+^${}()|[\]\\]/g, '\\$&');
+  return new RegExp('^' + escapado.replace(/\*/g, '[^\\\\]*') + '$', 'i');
+}
+
+function acharNoGlob(base, padrao) {
+  const re = patternExe(padrao);
+  const achados = [];
+  const walk = (dir, rel, depth) => {
+    if (depth > 4) return;
+    let ents; try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of ents) {
+      if (e.isSymbolicLink()) continue;
+      const relNext = rel ? rel + '\\' + e.name : e.name;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) { walk(full, relNext, depth + 1); continue; }
+      if (!/\.exe$/i.test(e.name)) continue;
+      if (!re.test(relNext)) continue;
+      let st; try { st = fs.statSync(full); } catch (err) { continue; }
+      achados.push({ exe: full, mtime: st.mtimeMs || 0, size: st.size || 0 });
+    }
+  };
+  walk(base, '', 0);
+  return achados;
+}
+
+function staticPathGames() {
+  const out = [];
+  for (const cfg of STATIC_PATH_GAMES) {
+    const achados = [];
+    for (const raw of (cfg.paths || [])) {
+      const base = expandEnvPath(raw);
+      if (!base || !fs.existsSync(base)) continue;
+      for (const glob of (cfg.exe || [])) achados.push(...acharNoGlob(base, glob));
+    }
+    const uniq = [];
+    const vistos = new Set();
+    for (const a of achados) {
+      const k = a.exe.toLowerCase();
+      if (vistos.has(k)) continue;
+      vistos.add(k); uniq.push(a);
+    }
+    if (!uniq.length) continue;
+    // O GDZ devolve todos os exes e usa o primeiro para capa/ícone. A versão
+    // mais nova do Roblox é a que interessa ao usuário.
+    uniq.sort((a, b) => (b.mtime - a.mtime) || (b.size - a.size));
+    const escolhido = uniq[0];
+    out.push({
+      id: cfg.id, name: cfg.name, opt: cfg.opt, store: cfg.store,
+      dir: path.dirname(escolhido.exe), exe: escolhido.exe,
+      proc: cfg.proc, gpu: cfg.gpu, canClean: cfg.canClean,
+      installed: true, bytes: 0,
+    });
+  }
+  return out;
+}
+
+
 ex.gamesScan = async () => {
   const games = [];
   if (!steamRoot) await ex.initSteam();
@@ -1135,6 +1226,13 @@ ex.gamesScan = async () => {
     }
   } catch (e) {}
   // FiveM
+  // Catálogo fixo do GDZ (Roblox, etc.)
+  try {
+    for (const g of staticPathGames()) {
+      if (!games.some((x) => x.id === g.id)) games.push(g);
+    }
+  } catch (e) {}
+
   const fivem = path.join(os.homedir(), 'AppData', 'Local', 'FiveM');
   if (fs.existsSync(fivem)) games.push({ id: 'fivem', name: 'FiveM (GTA RP)', dir: path.join(fivem, 'FiveM.app'), exe: path.join(fivem, 'FiveM.app', 'FiveM.exe'), gpu: true, canClean: true, store: 'fivem', bytes: 0 });
   // Riot (Valorant, League of Legends) — via product_settings.yaml, como no GDZ.
