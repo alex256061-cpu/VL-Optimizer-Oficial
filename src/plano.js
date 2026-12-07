@@ -39,6 +39,7 @@
     tweaks: 'otimizar',
     opti: 'otimizar',
     scaling: 'scaling',
+    gamer: '*',
   };
   const PAGE_NAME = {
     desempenho: 'Desempenho', inputlag: 'Mouse e teclado', memoria: 'Memória', limpeza: 'Limpeza', programas: 'Programas', live: 'Internet e live',
@@ -446,6 +447,9 @@
 
   const baseGo = window.go;
   window.go = function (pg, el) {
+    // Antes da ficha da conta chegar, uma página exclusiva do plano "*" não pode
+    // abrir e quebrar por falta de dados.
+    if (pg === 'gamer' && !user) { upsell(pg); return; }
     if (user && !allowed(pg)) { upsell(pg); return; }
     // o preço da chamada da aba Sobre vem das ofertas da conta
     if (pg === 'sobre') loadOffers().then(paintAbout);

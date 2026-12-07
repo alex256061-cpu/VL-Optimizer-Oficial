@@ -199,6 +199,9 @@ async function syncPlan() {
       return;
     }
 
+    // Gamer depende de "*", então precisa reagir a mudança de features mesmo
+    // quando o plano/validade continuam iguais.
+    try { gamer.setAllowed(!!(agora && Array.isArray(agora.features) && agora.features.includes('*'))); } catch (e) { }
     if (planKey(agora) === planKey(planUltimoVisto)) return;
 
     // Mudou de verdade. Comprou se virou pro, virou vitalício, ou se a validade
@@ -800,7 +803,11 @@ async function canalPermitido(nome, arg) {
   if (CANAIS_SEMPRE_LIVRES.has(nome) || CANAIS_LIVRES.has(nome)) return { ok: true };
   const p = await planoAtual();
   if (!p) return { ok: false, error: 'Faça login para usar esta função.', code: 'no_session' };
-  if (temFeature(p, '*')) return { ok: true };
+  if (temFeature(p, '*')) {
+    // Centraliza a permissão da aba Gamer aqui, nunca no handler.
+    try { if (typeof gamer !== 'undefined' && nome && nome.indexOf('gamer-') === 0) gamer.setAllowed(true); } catch (e) { }
+    return { ok: true };
+  }
 
   // Ação avulsa: no GDZ o handler do main é
   //   if (canal === "run-action") return acao === "Otimização Rápida" && hasFeature("quick-opt");
@@ -1200,9 +1207,10 @@ H('set-auto-mode', ({ on }) => feat.autoSet(on));
 gamer.init({
   H,
   games: () => gamerGamesCache,
+  knownProcs: () => (feat.AUTO_GAME_PROCS || []),
   autoOn: () => !!(feat.autoState && feat.autoState().on),
   autoSet: (on) => feat.autoSet(on),
-  logado: () => { try { return !!conta.usuario(); } catch (e) { return false; } },
+  logado: () => { try { const s = conta.lerSessao(); return !!(s && (s.access_token || s.user)); } catch (e) { return false; } },
   ensureGames: async () => { try { const r = await ex.gamesScan(); gamerGamesCache = Array.isArray(r.games) ? r.games : []; } catch (e) { } },
   gpuKind: () => {
     try {

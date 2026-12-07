@@ -539,7 +539,7 @@
     if (!$('pg-gamer').classList.contains('active')) { stop(); return; }
     let d;
     try { d = await ipcRenderer.invoke('gamer-status'); } catch (e) { return; }
-    if (!d || !d.success) { if (d && d.locked) stop(); return; }
+    if (!d || !d.success) { stop(); return; }
     const first = !st.data;
     // Acabou de mexer numa régua da tela do jogo: o envio ainda pode estar a caminho.
     if (!first && st.vibEdit && Date.now() - st.vibEdit < 1500) d.vibrance = st.data.vibrance;

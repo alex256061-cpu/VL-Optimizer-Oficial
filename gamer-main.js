@@ -234,12 +234,18 @@ function gamerLine(line) {
 // se a janela da frente é jogo. No GDZ é `allGames()` (catálogo + biblioteca).
 function gamerGamePatterns() {
   const set = new Set(['gta5', 'gta5_enhanced', 'fivem_*gtaprocess']);
+  const add = (raw) => {
+    const n = String(raw || '').toLowerCase().replace(/\.exe$/, '');
+    if (n && n !== 'fivem' && /^[a-z0-9_.*() -]{1,80}$/.test(n)) set.add(n);
+  };
   try {
+    // 1) tabela de processos do modo automático (a mesma lista de jogos do GDZ)
+    const conhecidos = deps && typeof deps.knownProcs === 'function' ? deps.knownProcs() : [];
+    for (const item of (Array.isArray(conhecidos) ? conhecidos : [])) add(Array.isArray(item) ? item[0] : item);
+    // 2) catálogo do gamesScan: proc (Riot/Roblox/etc.) + executável descoberto
     for (const g of (deps && deps.games ? deps.games() : []) || []) {
-      for (const raw of (Array.isArray(g.proc) ? g.proc : g.proc ? [g.proc] : [])) {
-        const n = String(raw).toLowerCase().replace(/\.exe$/, '');
-        if (n !== 'fivem' && /^[a-z0-9_.*() -]{1,80}$/.test(n)) set.add(n);
-      }
+      for (const raw of (Array.isArray(g.proc) ? g.proc : g.proc ? [g.proc] : [])) add(raw);
+      if (g.exe) add(require('path').basename(g.exe));
     }
   } catch (e) { }
   return [...set].join(';');
@@ -366,7 +372,7 @@ function xhOpen() {
     hasShadow: false,
     show: false,
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, 'preload-crosshair.js'),
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: false,
@@ -466,7 +472,6 @@ async function mouseSpeedRun(valor) {
 
 // ── API pública ──────────────────────────────────────────────────────────────
 function status() {
-  gamerSync();
   const primary = screen.getPrimaryDisplay().id;
   const displays = screen.getAllDisplays().map((d, i) => {
     let size = { width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor) };
@@ -501,14 +506,12 @@ function init(opts) {
   if (typeof H !== 'function') throw new Error('gamer: H ausente');
 
   H('gamer-status', async () => {
-    setAllowed(true);
     const fivem = !!fivemExe() || await fivemProtocol();
     const r = status();
     r.fivem = fivem;
     return r;
   });
   H('gamer-crosshair-set', async (arg) => {
-    setAllowed(true);
     if (!arg || typeof arg !== 'object') return { success: false, error: 'Configuração inválida.' };
     const patch = {};
     for (const k of Object.keys(XH_DEFAULT)) if (Object.prototype.hasOwnProperty.call(arg, k)) patch[k] = arg[k];
@@ -526,7 +529,6 @@ function init(opts) {
     return { success: true, crosshair: settings.crosshair, hotkeyOk: xh.hotkeyOk, warning };
   });
   H('gamer-vibrance-set', async (arg = {}) => {
-    setAllowed(true);
     const { on, pct, gamma, temp } = arg || {};
     const atual = settings.vibrance;
     settings.vibrance = cleanVibrance({
@@ -540,7 +542,6 @@ function init(opts) {
     return { success: true, vibrance: settings.vibrance };
   });
   H('gamer-vibrance-preview', async (arg = {}) => {
-    setAllowed(true);
     const { pct, gamma, temp } = arg || {};
     const atual = settings.vibrance;
     const p = cleanVibrance({ pct: pct ?? atual.pct, gamma: gamma ?? atual.gamma, temp: temp ?? atual.temp });
