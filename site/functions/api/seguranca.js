@@ -90,6 +90,7 @@ export async function onRequestGet(context) {
     const d = await storageLer(base, svc, BUCKET, o.name);
     if (!d) return null;
     return {
+      nome: o.name,
       quando: d.quando || o.created_at || null,
       tipo: limparTexto(d.tipo, 48),
       severidade: SEVERIDADES.has(d.severidade) ? d.severidade : 'media',
