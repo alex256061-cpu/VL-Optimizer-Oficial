@@ -665,3 +665,17 @@ body.adm-com-drawer{overflow:hidden}
 .rev-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;padding:4px 8px;border-radius:999px;border:1px solid rgba(61,220,130,.4);background:rgba(61,220,130,.10);color:#7ee6a8}
 .rev-tag.off{border-color:rgba(255,59,71,.4);background:rgba(255,59,71,.10);color:#ff8a90}
 @media (max-width:720px){.rev-campos{grid-template-columns:1fr}}
+
+/* ── aba Segurança ─────────────────────────────────────────────────────── */
+.seg-lista{display:flex;flex-direction:column;gap:10px}
+.seg-item{border:1px solid var(--adm-line,#2a2035);background:rgba(255,255,255,.018);border-radius:12px;padding:13px 15px}
+.seg-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.seg-top b{font-size:13px;color:var(--adm-text,#fff)}
+.seg-quando{margin-left:auto;font-size:11px;color:var(--adm-muted,#9a8fae)}
+.seg-tag{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:999px;border:1px solid}
+.seg-tag.alta{color:#ff6b74;border-color:rgba(255,107,116,.35);background:rgba(255,107,116,.08)}
+.seg-tag.media{color:#fbbf24;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
+.seg-tag.baixa{color:#34d399;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.seg-meta{font-size:11px;color:var(--adm-muted,#9a8fae);margin-top:7px;line-height:1.5}
+.seg-det{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#b9afc9;background:rgba(0,0,0,.2);border-radius:7px;padding:7px 9px;margin-top:8px;word-break:break-word}
+.seg-rodape{font-size:11px;color:var(--adm-muted,#9a8fae);margin-top:13px}

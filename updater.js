@@ -131,6 +131,9 @@ async function verificarInstalador(arquivo, versao) {
 
   state.assinatura = 'reprovada';
   state.assinaturaDetalhe = r.motivo;
+  try {
+    require('./seguranca-app').registrar('update_assinatura', { versao: String(versao || ''), motivo: String(r.motivo || '') }, 'alta');
+  } catch (e) { }
   try { fs.unlinkSync(arquivo); }        // lixo perigoso não fica no disco
   catch (e) { /* já não existia: nada a fazer */ }
   return r.mensagem || assinatura.MSG_NAO_CONFERE;

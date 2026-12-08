@@ -15,6 +15,12 @@ const hwid = require('./hwid');
 const extra = require('./engine-extras');
 const MARCA = require('./marca');
 
+// Registro de tentativas de adulteração. Melhor-esforço: nunca pode derrubar
+// login, licença ou abertura do app.
+function registrarSeg(tipo, detalhes, sev) {
+  try { require('./seguranca-app').registrar(tipo, detalhes, sev); } catch (e) { }
+}
+
 // ── configuração ──────────────────────────────────────────────────────────
 // Preencha depois de criar o projeto no supabase.com. Os dois valores são públicos
 // (a chave anon vai no app de qualquer forma); o que protege os dados é a regra de
@@ -759,14 +765,23 @@ function verificarLicencaAssinada(entrada) {
   try {
     const bruto = b64urlBytes(entrada.payload);
     const ok = crypto.verify(null, bruto, pub, b64urlBytes(entrada.assinatura));
-    if (!ok) return null;
+    if (!ok) {
+      registrarSeg('licenca_assinatura_invalida', { origem: 'assinatura' }, 'alta');
+      return null;
+    }
     const c = JSON.parse(bruto.toString('utf8'));
     if (!c || c.v !== 1 || typeof c.uid !== 'string' || !c.uid || typeof c.hwid !== 'string' || !c.hwid) return null;
     return c;
-  } catch (e) { return null; }
+  } catch (e) {
+    registrarSeg('licenca_assinatura_invalida', { origem: 'formato' }, 'alta');
+    return null;
+  }
 }
 function normalizarLicencaAssinada(c, h) {
-  if (!c || c.hwid !== h.id) return null;
+  if (!c || c.hwid !== h.id) {
+    if (c) registrarSeg('licenca_hwid', { hwid_licenca: String(c.hwid || '').slice(0, 12), hwid_atual: String(h && h.id || '').slice(0, 12) }, 'media');
+    return null;
+  }
   const off = Number(c.offlineUntil) || 0;
   const vencida = !!(c.licenseExpiresAt && Date.parse(c.licenseExpiresAt) <= Date.now());
   const pro = c.plan === 'pro' && !vencida && off > Date.now();
@@ -796,7 +811,10 @@ async function licencaAssinada() {
   // offlineUntil do cache assinado.
   if (sessaoDisco) {
     const carimbo = carimbar(sessaoDisco, false);
-    if (carimbo.atrasado) return null;
+    if (carimbo.atrasado) {
+      registrarSeg('relogio_alterado', { origem: 'cache' }, 'alta');
+      return null;
+    }
   }
   const cacheDaConta = !!(cacheClaims && uidAtual && cacheClaims.uid === uidAtual);
   // Cache recente evita uma chamada de rede por clique; cache antigo ainda vale
@@ -828,7 +846,10 @@ async function licencaAssinada() {
 
   const claims = verificarLicencaAssinada(resposta);
   if (!claims) return cacheDaConta ? cacheNorm : null;
-  if (s.user && claims.uid !== s.user.id) return null;
+  if (s.user && claims.uid !== s.user.id) {
+    registrarSeg('licenca_conta_diferente', { origem: 'resposta' }, 'alta');
+    return null;
+  }
   const norm = normalizarLicencaAssinada(claims, h);
   if (!norm) return cacheDaConta ? cacheNorm : null;
   gravarLicencaAssinadaCache(resposta.payload, resposta.assinatura);

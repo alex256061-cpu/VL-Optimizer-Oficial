@@ -10,6 +10,13 @@
 // ══════════════════════════════════════════════════════════════════════════
 
 const NOTAS = {
+  '1.4.112': {
+    novo: [
+      'Registro de seguranca: o app detecta debug/inspect, execucao fora do asar, licenca com assinatura invalida e atualizacao com assinatura reprovada, e envia para a nova aba Seguranca do painel. Nao ha ban automatico.',
+    ],
+  },
+
+
   '1.4.111': {
     novo: [
       'Aba Gamer: mira na tela com 24 modelos, cor, tamanho, perfis e atalho; cores do jogo pela NVIDIA/AMD/Windows; treino de mira (Flick, Tracking e Reacao); atalho para o FiveM com servidores favoritos.',

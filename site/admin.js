@@ -89,6 +89,7 @@
     if (qual === 'licencas' && !dados.licencas.length) carregarLicencas('').catch(() => { });
     if (qual === 'chaves' && !dados.chaves) carregarChaves().catch(() => { });
     if (qual === 'graficos' && !dados.hardware) carregarHardware().catch(() => { });
+    if (qual === 'seguranca' && typeof window.segurancaCarregar === 'function') window.segurancaCarregar();
   }
 
   // ── RESUMO ───────────────────────────────────────────────────────────────

@@ -37,6 +37,7 @@ const core = require('./engine');
 const ex = require('./engine-extras');
 const feat = require('./features');
 const gamer = require('./gamer-main');
+const segurancaApp = require('./seguranca-app');
 const elev = require('./elevacao');
 const updater = require('./updater');
 // Travas de navegação e permissões (arquivo testável fora do Electron).
@@ -1511,6 +1512,13 @@ app.whenReady().then(async () => {
   // Clipboard/fullscreen continuam liberados (telas de diagnóstico copiam texto).
   try { segNavegacao.aplicarPermissoes(session.defaultSession); } catch (e) { }
 
+  // Registro de tentativas de adulteração (melhor-esforço, não bloqueia o app).
+  try {
+    segurancaApp.iniciar({
+      token: () => { try { const s = conta.lerSessao(); return s && s.access_token; } catch (e) { return null; } },
+    });
+  } catch (e) { }
+
   if (process.argv.includes('--siteshot')) {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const out = process.env.VL_SITE_OUT || path.join(__dirname, 'site', 'preview');
@@ -1656,6 +1664,13 @@ app.whenReady().then(async () => {
 
   // Só cria a janela aqui se ainda não foi criada no bloco de auto-elevação acima.
   if (!win || win.isDestroyed()) createWindow();
+  try { if (win) segurancaApp.vigiarJanela(win); } catch (e) { }
+  try {
+    const tSeg = setTimeout(() => {
+      try { if (!conta.configurado()) segurancaApp.registrar('config_ausente', { origem: 'boot' }, 'alta'); } catch (e) { }
+    }, 2500);
+    if (tSeg.unref) tSeg.unref();
+  } catch (e) { }
   startTicker();
   try {
     const st = await ex.fpsStatus();
